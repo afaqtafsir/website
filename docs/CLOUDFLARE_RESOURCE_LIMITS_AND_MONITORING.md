@@ -407,7 +407,8 @@ grep -q '</html>' /tmp/p && echo complete || echo TRUNCATED
 | **CPU per request**       | **10 ms** | 30 s (max 5m) | **Over on every route.** The binding constraint.    |
 | CPU per Cron Trigger      | 10 ms     | 30 s          | `* * * * *` in `wrangler.jsonc`; watch it.          |
 | Requests/day              | 100,000   | unlimited     | Cron alone is 1,440/day. Fine while private.        |
-| Subrequests/request       | 50        | 10,000        | Every D1 query and R2 read counts. Not yet counted. |
+| Subrequests, external     | 50        | 10,000        | Outbound `fetch()` only. Not a concern.             |
+| Subrequests, CF services  | 1,000     | 10,000        | D1, R2, KV. Not counted; far below the limit.       |
 | Memory per isolate        | 128 MB    | 128 MB        | Fine now; the 3.2 MB row was a real risk.           |
 | Simultaneous connections  | 6         | 6             | Not a concern.                                      |
 | Worker size uncompressed  | 64 MiB    | 64 MiB        | Not a concern.                                      |
@@ -415,13 +416,20 @@ grep -q '</html>' /tmp/p && echo complete || echo TRUNCATED
 | Cache API calls/request   | 50        | 1,000         | Shares the subrequest quota.                        |
 | Cron Triggers per account | 5         | 250           | Using 1.                                            |
 
+**Subrequests are two separate budgets on Free.** The headline "50/request" in
+Cloudflare's summary table covers only _external_ `fetch()` calls. D1, R2, and
+KV calls count against a separate 1,000/request budget for Cloudflare services
+([subrequest limits](https://developers.cloudflare.com/workers/platform/limits/#subrequests)).
+Almost every subrequest this site makes is D1, R2, or KV: an article page runs
+the entry query, a related query, a terms batch, site settings, menus, and
+widget queries. Not counted precisely, but an estimated dozen or so is around 1%
+of the budget. Public pages are not expected to make external fetches at runtime
+(fonts are resolved at build time; Google OAuth runs only on admin login), though
+this has not been verified per request. An earlier version of this doc counted
+D1 queries against the 50 and flagged it as a pre-launch risk; it is not one.
+
 Notes on the ones that could bite later:
 
-- **Subrequests (50/request on Free).** Each D1 query, R2 read, and KV access is
-  a subrequest. An article page runs the entry query, a related query, a terms
-  batch, site settings, menus, and widget queries. We have not counted them
-  precisely and should before launch -- a page that adds a few more queries
-  could approach 50.
 - **Cron CPU is also 10 ms on Free.** The trigger runs every minute for
   scheduled publishing and maintenance. If it starts doing real work it will
   breach on the same terms as a page request, with the same script-wide
