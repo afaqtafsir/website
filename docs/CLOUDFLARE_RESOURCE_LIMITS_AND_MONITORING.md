@@ -402,19 +402,19 @@ grep -q '</html>' /tmp/p && echo complete || echo TRUNCATED
 
 ## Limits that bind this site
 
-| Limit                     | Free      | Paid          | Our position                                        |
-| ------------------------- | --------- | ------------- | --------------------------------------------------- |
-| **CPU per request**       | **10 ms** | 30 s (max 5m) | **Over on every route.** The binding constraint.    |
-| CPU per Cron Trigger      | 10 ms     | 30 s          | `* * * * *` in `wrangler.jsonc`; watch it.          |
-| Requests/day              | 100,000   | unlimited     | Cron alone is 1,440/day. Fine while private.        |
-| Subrequests, external     | 50        | 10,000        | Outbound `fetch()` only. Not a concern.             |
-| Subrequests, CF services  | 1,000     | 10,000        | D1, R2, KV. Not counted; far below the limit.       |
-| Memory per isolate        | 128 MB    | 128 MB        | Fine now; the 3.2 MB row was a real risk.           |
-| Simultaneous connections  | 6         | 6             | Not a concern.                                      |
-| Worker size uncompressed  | 64 MiB    | 64 MiB        | Not a concern.                                      |
-| Worker startup time       | 1 s       | 1 s           | Not a concern.                                      |
-| Cache API calls/request   | 50        | 1,000         | Shares the subrequest quota.                        |
-| Cron Triggers per account | 5         | 250           | Using 1.                                            |
+| Limit                     | Free      | Paid          | Our position                                     |
+| ------------------------- | --------- | ------------- | ------------------------------------------------ |
+| **CPU per request**       | **10 ms** | 30 s (max 5m) | **Over on every route.** The binding constraint. |
+| CPU per Cron Trigger      | 10 ms     | 30 s          | `* * * * *` in `wrangler.jsonc`; watch it.       |
+| Requests/day              | 100,000   | unlimited     | Cron alone is 1,440/day. Fine while private.     |
+| Subrequests, external     | 50        | 10,000        | Outbound `fetch()` only. Not a concern.          |
+| Subrequests, CF services  | 1,000     | 10,000        | D1, R2, KV. Not counted; far below the limit.    |
+| Memory per isolate        | 128 MB    | 128 MB        | Fine now; the 3.2 MB row was a real risk.        |
+| Simultaneous connections  | 6         | 6             | Not a concern.                                   |
+| Worker size uncompressed  | 64 MiB    | 64 MiB        | Not a concern.                                   |
+| Worker startup time       | 1 s       | 1 s           | Not a concern.                                   |
+| Cache API calls/request   | 50        | 1,000         | Shares the subrequest quota.                     |
+| Cron Triggers per account | 5         | 250           | Using 1.                                         |
 
 **Subrequests are two separate budgets on Free.** The headline "50/request" in
 Cloudflare's summary table covers only _external_ `fetch()` calls. D1, R2, and
