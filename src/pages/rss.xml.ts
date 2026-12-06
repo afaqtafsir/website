@@ -1,31 +1,29 @@
 import type { APIRoute } from "astro";
-import { getEmDashCollection, getSiteSettings } from "emdash";
-
+import { sanityClient } from "../sanity/client";
+import { ALL_ARTICLES_QUERY, SITE_SETTINGS_QUERY } from "../sanity/queries";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 export const GET: APIRoute = async ({ site, url }) => {
 	const siteUrl = site
 		? site.toString().replace(/\/$/, "")
 		: url?.origin || "https://www.afaqtafsir.id";
-	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(
-		await getSiteSettings(),
-	);
 
-	const { entries: articles } = await getEmDashCollection("articles", {
-		orderBy: { published_at: "desc" },
-		limit: 20,
-	});
+	const [settings, articles] = await Promise.all([
+		sanityClient.fetch(SITE_SETTINGS_QUERY),
+		sanityClient.fetch(ALL_ARTICLES_QUERY),
+	]);
+	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 	const items = articles
+		.slice(0, 20)
 		.map((article) => {
-			const pubDateRaw = article.data.publishedAt;
-			const pubDate = pubDateRaw
-				? new Date(pubDateRaw).toUTCString()
+			const pubDate = article.publishedAt
+				? new Date(article.publishedAt).toUTCString()
 				: new Date().toUTCString();
 
-			const articleUrl = `${siteUrl}/${article.id}`;
-			const title = escapeXml(article.data.title || "Untitled");
-			const description = escapeXml(article.data.excerpt || "");
+			const articleUrl = `${siteUrl}/${article.slug}`;
+			const title = escapeXml(article.title || "Untitled");
+			const description = escapeXml(article.excerpt || "");
 
 			return `    <item>
       <title>${title}</title>
