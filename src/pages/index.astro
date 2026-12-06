@@ -123,12 +123,12 @@ const popularArticles = [...enriched]
 
 <Base title={siteTitle} description={siteTagline}>
   <div class="homepage-container">
-    <HeroBento lead={leadHero} secondaries={secondaryHeroes} />
-    <VideoShowcase />
     <SpecialEditionSpotlight
       publishedEntries={specialEdition.published}
       upcomingCount={specialEdition.upcoming.length}
     />
+    <HeroBento lead={leadHero} secondaries={secondaryHeroes} />
+    <VideoShowcase />
 
     <div class="main-layout-grid">
       <div class="content-feed-column">
