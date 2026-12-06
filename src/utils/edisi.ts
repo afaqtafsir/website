@@ -66,19 +66,3 @@ export function formatIndonesianDate(date: Date): string {
 		timeZone: "Asia/Jakarta",
 	});
 }
-
-export function formatScheduleLabel(date: Date): string {
-	const datePart = date.toLocaleDateString("id-ID", {
-		weekday: "short",
-		day: "numeric",
-		month: "short",
-		timeZone: "Asia/Jakarta",
-	});
-	const timePart = date.toLocaleTimeString("id-ID", {
-		hour: "2-digit",
-		minute: "2-digit",
-		hour12: false,
-		timeZone: "Asia/Jakarta",
-	});
-	return `${datePart} • ${timePart} WIB`;
-}
