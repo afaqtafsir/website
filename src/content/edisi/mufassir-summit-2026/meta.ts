@@ -1,10 +1,3 @@
-export interface EditionPart {
-	number: number;
-	shortLabel: string;
-	fullTitle: string;
-	description: string;
-}
-
 export interface EditionContributor {
 	name: string;
 	affiliation: string;
@@ -34,40 +27,6 @@ export const MUFASSIR_SUMMIT_2026_META = {
 		"M. Luthfi Al-Hakim",
 		"Aulia Rahmah",
 	] as const,
-	parts: [
-		{
-			number: 1,
-			shortLabel: "Fondasi & Paradigma",
-			fullTitle:
-				"Bagian 1: Fondasi Ekoteologi dan Paradigma Relasi Manusia dengan Alam",
-			description:
-				"Menelusuri dasar teologis relasi manusia dan alam dalam Al-Qur'an: khalifah, fasad, mizan, dan kritik atas antroposentrisme.",
-		},
-		{
-			number: 2,
-			shortLabel: "Pendidikan & Budaya",
-			fullTitle:
-				"Bagian 2: Agama, Pendidikan, Budaya, dan Transformasi Kesadaran Ekologis",
-			description:
-				"Membaca peran kampus hijau, sastra, film dokumenter, manajemen energi, dan ruang digital dalam menumbuhkan kesadaran ekologis.",
-		},
-		{
-			number: 3,
-			shortLabel: "Kearifan Lokal & Tata Kelola",
-			fullTitle:
-				"Bagian 3: Kearifan Lokal, Tata Kelola, dan Keberlanjutan Lingkungan",
-			description:
-				"Menghubungkan tradisi lokal Nusantara, maqashid syariah, ruang kota, serta konservasi air dan pangan dengan etika Qur'ani.",
-		},
-		{
-			number: 4,
-			shortLabel: "Etika Sehari-hari",
-			fullTitle:
-				"Bagian 4: Krisis Ekologi Kontemporer dan Etika Kehidupan Sehari-hari",
-			description:
-				"Menguji nilai Qur'ani pada krisis iklim, pencemaran laut, sampah plastik, dan kebiasaan konsumsi harian termasuk larangan israf.",
-		},
-	] satisfies EditionPart[],
 	contributors: [
 		{
 			name: "Muhammad Fitrah Khairunnas",

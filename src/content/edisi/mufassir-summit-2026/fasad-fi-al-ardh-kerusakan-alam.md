@@ -2,8 +2,6 @@
 title: "Fasâd fî al-Ardh: Kerusakan Alam sebagai Persoalan Moral dan Peradaban"
 subtitle: "Membaca ulang makna fasad dalam QS. Al-Baqarah [2]: 11–12, QS. Al-A'raf [7]: 56, dan QS. Ar-Rum [30]: 41 bersama mufasir klasik hingga kontemporer."
 excerpt: "Kerusakan lingkungan akibat ulah dan keserakahan manusia dikaji melalui QS. Al-Baqarah 11–12, QS. Ar-Rum 41, dan QS. Al-A'raf 56 serta pandangan mufasir seperti Ibnu Katsir, Fazlur Rahman, Ibnu 'Asyur, dan Buya Hamka. Kerusakan ini bukan sekadar fisik, melainkan krisis moral dan peradaban."
-partNumber: 1
-partLabel: "Fondasi & Paradigma"
 author: "Ahsanurrijal Mafaza"
 affiliation: "UIN Raden Mas Said Surakarta"
 publishedAt: 2026-12-06T08:00:00+07:00

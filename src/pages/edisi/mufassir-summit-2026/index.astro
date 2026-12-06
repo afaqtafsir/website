@@ -32,14 +32,6 @@ const progressPct = Math.min(
 	100,
 	Math.max(8, Math.round((published.length / totalPlanned) * 100)),
 );
-
-const partCounts = new Map<number, number>();
-for (const entry of published) {
-	partCounts.set(
-		entry.data.partNumber,
-		(partCounts.get(entry.data.partNumber) ?? 0) + 1,
-	);
-}
 ---
 
 <Base
@@ -142,31 +134,8 @@ for (const entry of published) {
 			</aside>
 		</header>
 
-		{/* FILTER BAR (PARTS + KEYWORD SEARCH) */}
-		<section class="filter-section" aria-label="Saring Tulisan Edisi Khusus">
-			<div class="part-tabs" role="tablist" aria-label="Tema Bagian">
-				<button
-					type="button"
-					class="part-tab active"
-					data-part-filter="all"
-					aria-pressed="true"
-				>
-					<span>Semua</span>
-					<span class="tab-count">{published.length}</span>
-				</button>
-				{MUFASSIR_SUMMIT_2026_META.parts.map((part) => (
-					<button
-						type="button"
-						class="part-tab"
-						data-part-filter={String(part.number)}
-						aria-pressed="false"
-					>
-						<span>Bagian {part.number}: {part.shortLabel}</span>
-						<span class="tab-count">{partCounts.get(part.number) ?? 0}</span>
-					</button>
-				))}
-			</div>
-
+		{/* SEARCH TOOLBAR */}
+		<section class="filter-section" aria-label="Cari Tulisan Edisi Khusus">
 			<div class="search-toolbar">
 				<div class="search-input-wrap">
 					<svg
@@ -228,8 +197,7 @@ for (const entry of published) {
 								<article
 									class="edition-article-card"
 									data-edition-card
-									data-part={String(entry.data.partNumber)}
-									data-search={`${entry.data.title} ${entry.data.excerpt} ${entry.data.author} ${entry.data.affiliation} ${entry.data.partLabel}`.toLowerCase()}
+									data-search={`${entry.data.title} ${entry.data.excerpt} ${entry.data.author} ${entry.data.affiliation}`.toLowerCase()}
 								>
 									<a href={href} class="card-thumb-link" aria-label={entry.data.title}>
 										<div class="card-thumb">
@@ -249,12 +217,6 @@ for (const entry of published) {
 									</a>
 
 									<div class="card-body">
-										<div class="card-badge-row">
-											<span class="card-part-badge">
-												Bagian {entry.data.partNumber} • {entry.data.partLabel}
-											</span>
-										</div>
-
 										<h2 class="card-title">
 											<a href={href}>{entry.data.title}</a>
 										</h2>
@@ -322,7 +284,6 @@ for (const entry of published) {
 									</svg>
 									<span>Segera Terbit</span>
 								</span>
-								<span class="upcoming-part">Bagian {entry.data.partNumber}</span>
 							</div>
 
 							<h3 class="upcoming-title">{entry.data.title}</h3>
@@ -381,7 +342,6 @@ for (const entry of published) {
 
 <script>
 	function initEditionFilters() {
-		const tabs = document.querySelectorAll<HTMLButtonElement>("[data-part-filter]");
 		const cards = document.querySelectorAll<HTMLElement>("[data-edition-card]");
 		const input = document.getElementById("edition-filter-input") as HTMLInputElement | null;
 		const clearBtn = document.getElementById("edition-clear-btn") as HTMLButtonElement | null;
@@ -391,17 +351,13 @@ for (const entry of published) {
 
 		if (cards.length === 0) return;
 
-		let activePart = "all";
-
 		function applyFilters() {
 			const query = (input?.value || "").trim().toLowerCase();
 			if (clearBtn) clearBtn.hidden = query.length === 0;
 
 			let visible = 0;
 			cards.forEach((card) => {
-				const partMatch = activePart === "all" || card.dataset.part === activePart;
-				const textMatch = !query || (card.dataset.search || "").includes(query);
-				const show = partMatch && textMatch;
+				const show = !query || (card.dataset.search || "").includes(query);
 				card.style.display = show ? "" : "none";
 				if (show) visible += 1;
 			});
@@ -410,18 +366,6 @@ for (const entry of published) {
 			if (emptyFeedback) emptyFeedback.hidden = visible > 0;
 		}
 
-		tabs.forEach((tab) => {
-			tab.addEventListener("click", () => {
-				activePart = tab.dataset.partFilter || "all";
-				tabs.forEach((t) => {
-					const isActive = t === tab;
-					t.classList.toggle("active", isActive);
-					t.setAttribute("aria-pressed", String(isActive));
-				});
-				applyFilters();
-			});
-		});
-
 		input?.addEventListener("input", applyFilters);
 		clearBtn?.addEventListener("click", () => {
 			if (input) input.value = "";
@@ -429,13 +373,7 @@ for (const entry of published) {
 			input?.focus();
 		});
 		resetBtn?.addEventListener("click", () => {
-			activePart = "all";
 			if (input) input.value = "";
-			tabs.forEach((t) => {
-				const isAll = t.dataset.partFilter === "all";
-				t.classList.toggle("active", isAll);
-				t.setAttribute("aria-pressed", String(isAll));
-			});
 			applyFilters();
 		});
 	}

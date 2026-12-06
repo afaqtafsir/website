@@ -2,8 +2,6 @@
 title: "Kearifan Lokal Tradisi Sasi sebagai Upaya Pelestarian Alam dalam Perspektif Tafsir Al-Qur'an"
 subtitle: "Menemukan titik temu antara hukum adat Sasi di Maluku dan etika konservasi Qur'ani."
 excerpt: "Jauh sebelum istilah konservasi modern dikenal, masyarakat Maluku telah mempraktikkan tradisi Sasi untuk menjaga regenerasi laut dan hutan. Kajian ini menelaah keselarasan tradisi Sasi dengan prinsip pemeliharaan lingkungan (ḥifẓ al-bī'ah) dalam tafsir Al-Qur'an."
-partNumber: 3
-partLabel: "Kearifan Lokal & Tata Kelola"
 author: "Sonia Mala Hayati"
 affiliation: "Institut Ilmu Al-Qur'an (IIQ) Jakarta"
 publishedAt: 2026-12-06T12:00:00+07:00

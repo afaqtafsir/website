@@ -43,15 +43,9 @@ const ogImage = entry.data.thumbnail
 	? `${siteOrigin}${entry.data.thumbnail}`
 	: undefined;
 
-// Prioritize other published essays from the same thematic part
-const otherPublished = published.filter((item) => item.id !== entry.id);
-const samePart = otherPublished.filter(
-	(item) => item.data.partNumber === entry.data.partNumber,
-);
-const differentPart = otherPublished.filter(
-	(item) => item.data.partNumber !== entry.data.partNumber,
-);
-const relatedEssays = [...samePart, ...differentPart].slice(0, 3);
+const relatedEssays = published
+	.filter((item) => item.id !== entry.id)
+	.slice(0, 3);
 ---
 
 <Base
@@ -73,18 +67,13 @@ const relatedEssays = [...samePart, ...differentPart].slice(0, 3);
 					{MUFASSIR_SUMMIT_2026_META.title}
 				</a>
 				<span class="bc-sep">›</span>
-				<span class="bc-current">
-					Bagian {entry.data.partNumber}: {entry.data.partLabel}
-				</span>
+				<span class="bc-current">{entry.data.title}</span>
 			</nav>
 
 			<div class="series-context-row">
 				<a href={MUFASSIR_SUMMIT_2026_META.basePath} class="series-pill">
 					{MUFASSIR_SUMMIT_2026_META.title}
 				</a>
-				<span class="part-pill">
-					Bagian {entry.data.partNumber} • {entry.data.partLabel}
-				</span>
 			</div>
 
 			<h1 class="article-headline">{entry.data.title}</h1>
@@ -199,7 +188,7 @@ const relatedEssays = [...samePart, ...differentPart].slice(0, 3);
 
 									<div class="related-body">
 										<span class="related-part">
-											Bagian {rel.data.partNumber} • {rel.data.partLabel}
+											{rel.data.affiliation}
 										</span>
 										<h3 class="related-title">
 											<a href={relHref}>{rel.data.title}</a>
@@ -262,6 +251,10 @@ const relatedEssays = [...samePart, ...differentPart].slice(0, 3);
 
 	.bc-current {
 		color: var(--text-brand);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 340px;
 	}
 
 	:global(.dark) .bc-current {

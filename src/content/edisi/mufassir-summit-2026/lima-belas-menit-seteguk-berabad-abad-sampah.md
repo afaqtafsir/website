@@ -2,8 +2,6 @@
 title: "Lima Belas Menit Seteguk, Berabad-abad Sampah: Membaca Gaya Hidup Ngopi Lewat Larangan Israf dalam Al-Qur'an"
 subtitle: "Refleksi etis atas budaya kemasan plastik sekali pakai di kafe perkotaan melalui QS. Al-A'raf [7]: 31."
 excerpt: "Secangkir kopi kekinian habis dinikmati dalam lima belas menit, tetapi gelas plastik dan sedotannya bertahan hingga berabad-abad di alam. Tulisan ini membaca kebiasaan ngopi generasi muda melalui larangan israf (berlebih-lebihan) dalam Al-Qur'an."
-partNumber: 4
-partLabel: "Etika Sehari-hari"
 author: "Winda Nadia Putri Noer Latief"
 affiliation: "UIN Syarif Hidayatullah Jakarta"
 publishedAt: 2026-12-06T14:00:00+07:00

@@ -12,8 +12,6 @@ const mufassirSummit2026 = defineCollection({
 		title: z.string(),
 		subtitle: z.string().optional(),
 		excerpt: z.string(),
-		partNumber: z.number().int().min(0).max(5),
-		partLabel: z.string(),
 		author: z.string(),
 		affiliation: z.string(),
 		publishedAt: z.coerce.date(),

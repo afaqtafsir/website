@@ -2,8 +2,6 @@
 title: "Green Campus: Perguruan Tinggi sebagai Ruang Transformasi Ekologis"
 subtitle: "Menghubungkan prinsip al-mîzân dan amanah kekhalifahan dengan gerakan kampus berkelanjutan di perguruan tinggi Islam Indonesia."
 excerpt: "Perguruan tinggi bukan hanya ruang produksi wacana teoretis, melainkan laboratorium sosial tempat kesadaran ekologis dibiasakan. Kajian ini mengulas bagaimana konsep Green Campus selaras dengan nilai al-mîzân dan tanggung jawab khalifah dalam Al-Qur'an."
-partNumber: 2
-partLabel: "Pendidikan & Budaya"
 author: "Muhammad Fitrah Khairunnas"
 affiliation: "UIN Syarif Hidayatullah Jakarta"
 publishedAt: 2026-12-06T10:00:00+07:00
