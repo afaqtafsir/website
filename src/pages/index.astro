@@ -1,28 +1,31 @@
 ---
+import { env } from "cloudflare:workers";
 import {
 	getEmDashCollection,
-	getTermsForEntries,
 	getSiteSettings,
+	getTermsForEntries,
 } from "emdash";
-import Base from "../layouts/Base.astro";
-import { resolveBlogSiteIdentity } from "../utils/site-identity";
-import { getReadingTime, formatReadingTime } from "../utils/reading-time";
-import { env } from "cloudflare:workers";
-
-import HeroBento from "../components/home/HeroBento.astro";
-import VideoShowcase from "../components/home/VideoShowcase.astro";
 import FocusThematic from "../components/home/FocusThematic.astro";
+import HeroBento from "../components/home/HeroBento.astro";
 import LatestArticles from "../components/home/LatestArticles.astro";
 import Sidebar from "../components/home/Sidebar.astro";
+import SpecialEditionSpotlight from "../components/home/SpecialEditionSpotlight.astro";
+import VideoShowcase from "../components/home/VideoShowcase.astro";
+import Base from "../layouts/Base.astro";
+import { getMufassirSummitEntries } from "../utils/edisi";
+import { formatReadingTime, getReadingTime } from "../utils/reading-time";
+import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-/* ── 1. Fetch articles + settings in parallel ─────────────────── */
-const [{ entries: allArticles, cacheHint }, settings] = await Promise.all([
-	getEmDashCollection("articles", {
-		orderBy: { published_at: "desc" },
-		limit: 24,
-	}),
-	getSiteSettings(),
-]);
+/* ── 1. Fetch articles, settings, and special edition in parallel ── */
+const [{ entries: allArticles, cacheHint }, settings, specialEdition] =
+	await Promise.all([
+		getEmDashCollection("articles", {
+			orderBy: { published_at: "desc" },
+			limit: 24,
+		}),
+		getSiteSettings(),
+		getMufassirSummitEntries(),
+	]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
@@ -109,6 +112,10 @@ const popularArticles = [...enriched]
   <div class="homepage-container">
     <HeroBento lead={leadHero} secondaries={secondaryHeroes} />
     <VideoShowcase />
+    <SpecialEditionSpotlight
+      publishedEntries={specialEdition.published}
+      upcomingCount={specialEdition.upcoming.length}
+    />
 
     <div class="main-layout-grid">
       <div class="content-feed-column">

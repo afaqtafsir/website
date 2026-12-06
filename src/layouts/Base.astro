@@ -1,14 +1,14 @@
 ---
-import { getMenu, getSiteSettings } from "emdash";
-import {
-	WidgetArea,
-	EmDashHead,
-	EmDashBodyStart,
-	EmDashBodyEnd,
-} from "emdash/ui";
-import { createPublicPageContext } from "emdash/page";
-import LiveSearch from "emdash/ui/search";
 import { Font } from "astro:assets";
+import { getMenu, getSiteSettings } from "emdash";
+import { createPublicPageContext } from "emdash/page";
+import {
+	EmDashBodyEnd,
+	EmDashBodyStart,
+	EmDashHead,
+	WidgetArea,
+} from "emdash/ui";
+import LiveSearch from "emdash/ui/search";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
@@ -56,15 +56,33 @@ const resolvedImage =
 
 // Fetch primary menu defined in seed, with fallback items
 const primaryMenu = await getMenu("primary");
-const navItems: Array<{ label: string; url: string; target?: string | null }> =
-	primaryMenu?.items?.length
-		? primaryMenu.items.filter((item) => item.url !== "/kirim-tulisan")
-		: [
-				{ label: "Beranda", url: "/", target: undefined },
-				{ label: "Penulis", url: "/penulis", target: undefined },
-				{ label: "Tentang", url: "/tentang", target: undefined },
-				{ label: "Kontak", url: "/kontak", target: undefined },
-			];
+const baseNavItems: Array<{
+	label: string;
+	url: string;
+	target?: string | null;
+}> = primaryMenu?.items?.length
+	? primaryMenu.items.filter((item) => item.url !== "/kirim-tulisan")
+	: [
+			{ label: "Beranda", url: "/", target: undefined },
+			{ label: "Penulis", url: "/penulis", target: undefined },
+			{ label: "Tentang", url: "/tentang", target: undefined },
+			{ label: "Kontak", url: "/kontak", target: undefined },
+		];
+
+const hasSpecialEditionNav = baseNavItems.some((item) =>
+	item.url.startsWith("/edisi"),
+);
+const navItems = hasSpecialEditionNav
+	? baseNavItems
+	: [
+			...baseNavItems.slice(0, 1),
+			{
+				label: "Edisi Khusus",
+				url: "/edisi/mufassir-summit-2026",
+				target: undefined,
+			},
+			...baseNavItems.slice(1),
+		];
 
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead
@@ -143,15 +161,22 @@ const isLoggedIn = !!Astro.locals.user;
 				<div class="nav-center">
 					<div class="nav-links">
 						{
-							navItems.map((item) => (
-								<a
-									href={item.url}
-									target={item.target}
-									class={Astro.url.pathname === item.url ? "nav-link active" : "nav-link"}
-								>
-									{item.label}
-								</a>
-							))
+							navItems.map((item) => {
+								const isActive =
+									item.url === "/"
+										? Astro.url.pathname === "/"
+										: Astro.url.pathname === item.url ||
+											Astro.url.pathname.startsWith(`${item.url}/`);
+								return (
+									<a
+										href={item.url}
+										target={item.target}
+										class={isActive ? "nav-link active" : "nav-link"}
+									>
+										{item.label}
+									</a>
+								);
+							})
 						}
 					</div>
 				</div>
@@ -222,6 +247,7 @@ const isLoggedIn = !!Astro.locals.user;
 						<h4 class="footer-heading">Navigasi Utama</h4>
 						<ul class="footer-links">
 							<li><a href="/">Beranda Utama</a></li>
+							<li><a href="/edisi/mufassir-summit-2026">Edisi Khusus: Mufassir Summit 2026</a></li>
 							<li><a href="/penulis">Direktori Penulis</a></li>
 							<li><a href="/#kajian-pilihan">Kajian Pilihan Terkini</a></li>
 							<li><a href="/kirim-tulisan">Pedoman Kirim Naskah</a></li>

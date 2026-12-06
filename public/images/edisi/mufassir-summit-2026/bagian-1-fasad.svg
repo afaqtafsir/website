@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#081a2f" />
+      <stop offset="55%" stop-color="#0e2746" />
+      <stop offset="100%" stop-color="#143861" />
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.82" cy="0.22" r="0.55">
+      <stop offset="0%" stop-color="#34c6f4" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#34c6f4" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid1" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#34c6f4" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg1)" />
+  <rect width="1200" height="675" fill="url(#grid1)" />
+  <rect width="1200" height="675" fill="url(#glow1)" />
+  <g opacity="0.16" stroke="#7ed2ef" stroke-width="1.5">
+    <circle cx="960" cy="338" r="210" />
+    <circle cx="960" cy="338" r="150" />
+    <rect x="854" y="232" width="212" height="212" transform="rotate(45 960 338)" />
+    <rect x="854" y="232" width="212" height="212" />
+  </g>
+  <rect x="72" y="72" width="330" height="40" rx="20" fill="#34c6f4" fill-opacity="0.16" stroke="#55caf0" stroke-opacity="0.45" />
+  <text x="96" y="98" fill="#7ed2ef" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="2">MUFASSIR SUMMIT 2026</text>
+  <rect x="72" y="148" width="64" height="5" rx="2.5" fill="#d97706" />
+  <text x="72" y="218" fill="#ffffff" font-family="Georgia, serif" font-size="52" font-weight="700">Fasâd fî al-Ardh:</text>
+  <text x="72" y="284" fill="#d6eff8" font-family="Georgia, serif" font-size="44" font-weight="700">Kerusakan Alam sebagai</text>
+  <text x="72" y="344" fill="#d6eff8" font-family="Georgia, serif" font-size="44" font-weight="700">Persoalan Moral &amp; Peradaban</text>
+  <text x="72" y="420" fill="#a7dff3" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">Ahsanurrijal Mafaza  •  UIN Raden Mas Said Surakarta</text>
+  <text x="72" y="592" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" letter-spacing="1">BAGIAN 1: FONDASI &amp; PARADIGMA  •  AFAQ TAFSIR × HMPS IAT UIN JAKARTA</text>
+</svg>

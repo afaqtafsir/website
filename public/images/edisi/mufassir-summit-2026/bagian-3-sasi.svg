@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b2238" />
+      <stop offset="60%" stop-color="#153c59" />
+      <stop offset="100%" stop-color="#1c4b7f" />
+    </linearGradient>
+    <radialGradient id="glow3" cx="0.8" cy="0.3" r="0.5">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg3)" />
+  <rect width="1200" height="675" fill="url(#glow3)" />
+  <g opacity="0.18" stroke="#f59e0b" stroke-width="1.5">
+    <polygon points="970,150 1130,245 1130,435 970,530 810,435 810,245" />
+    <polygon points="970,210 1078,275 1078,405 970,470 862,405 862,275" />
+  </g>
+  <rect x="72" y="72" width="330" height="40" rx="20" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-opacity="0.45" />
+  <text x="96" y="98" fill="#fef3c7" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="2">MUFASSIR SUMMIT 2026</text>
+  <rect x="72" y="148" width="64" height="5" rx="2.5" fill="#34c6f4" />
+  <text x="72" y="218" fill="#ffffff" font-family="Georgia, serif" font-size="50" font-weight="700">Kearifan Lokal Tradisi Sasi</text>
+  <text x="72" y="284" fill="#d6eff8" font-family="Georgia, serif" font-size="44" font-weight="700">sebagai Upaya Pelestarian Alam</text>
+  <text x="72" y="344" fill="#d6eff8" font-family="Georgia, serif" font-size="44" font-weight="700">dalam Perspektif Tafsir Al-Qur'an</text>
+  <text x="72" y="420" fill="#a7dff3" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">Sonia Mala Hayati  •  Institut Ilmu Al-Qur'an (IIQ) Jakarta</text>
+  <text x="72" y="592" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" letter-spacing="1">BAGIAN 3: KEARIFAN LOKAL &amp; TATA KELOLA  •  AFAQ TAFSIR × HMPS IAT UIN JAKARTA</text>
+</svg>

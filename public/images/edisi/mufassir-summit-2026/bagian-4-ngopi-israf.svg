@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#081a2f" />
+      <stop offset="50%" stop-color="#143861" />
+      <stop offset="100%" stop-color="#2563a6" />
+    </linearGradient>
+    <radialGradient id="glow4" cx="0.82" cy="0.72" r="0.5">
+      <stop offset="0%" stop-color="#34c6f4" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#34c6f4" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg4)" />
+  <rect width="1200" height="675" fill="url(#glow4)" />
+  <g opacity="0.16" stroke="#7ed2ef" stroke-width="1.5">
+    <path d="M 760 470 Q 860 350 960 470 T 1160 470" />
+    <path d="M 760 410 Q 860 290 960 410 T 1160 410" />
+    <path d="M 760 350 Q 860 230 960 350 T 1160 350" />
+    <circle cx="980" cy="240" r="85" />
+  </g>
+  <rect x="72" y="72" width="330" height="40" rx="20" fill="#34c6f4" fill-opacity="0.16" stroke="#55caf0" stroke-opacity="0.45" />
+  <text x="96" y="98" fill="#7ed2ef" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" letter-spacing="2">MUFASSIR SUMMIT 2026</text>
+  <rect x="72" y="148" width="64" height="5" rx="2.5" fill="#d97706" />
+  <text x="72" y="218" fill="#ffffff" font-family="Georgia, serif" font-size="48" font-weight="700">Lima Belas Menit Seteguk,</text>
+  <text x="72" y="282" fill="#d6eff8" font-family="Georgia, serif" font-size="44" font-weight="700">Berabad-abad Sampah:</text>
+  <text x="72" y="342" fill="#a7dff3" font-family="Georgia, serif" font-size="38" font-weight="700">Gaya Hidup Ngopi &amp; Larangan Israf</text>
+  <text x="72" y="420" fill="#a7dff3" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">Winda Nadia Putri Noer Latief  •  UIN Syarif Hidayatullah Jakarta</text>
+  <text x="72" y="592" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" letter-spacing="1">BAGIAN 4: ETIKA SEHARI-HARI  •  AFAQ TAFSIR × HMPS IAT UIN JAKARTA</text>
+</svg>
