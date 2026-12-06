@@ -1,6 +1,5 @@
 ---
 import { Font } from "astro:assets";
-import LiveSearch from "emdash/ui/search";
 import { sanityClient } from "../sanity/client";
 import { SITE_SETTINGS_QUERY } from "../sanity/queries";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
@@ -167,14 +166,16 @@ const navItems = settings?.primaryNav?.length
 				</div>
 
 				<div class="nav-right">
-					<LiveSearch
-						placeholder="Cari kajian (⌘K)..."
-						class="site-search"
-						inputClass="site-search-input"
-						resultsClass="site-search-results"
-						resultClass="site-search-result"
-						collections={["articles", "pages"]}
-					/>
+					<form action="/search" method="get" class="site-search" role="search">
+						<input
+							type="search"
+							name="q"
+							placeholder="Cari kajian (⌘K)..."
+							class="site-search-input"
+							aria-label="Cari kajian"
+							autocomplete="off"
+						/>
+					</form>
 					
 					<a href="/kirim-tulisan" class="btn-cta-submit">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
