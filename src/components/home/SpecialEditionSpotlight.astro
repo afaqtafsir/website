@@ -14,6 +14,10 @@ const totalPlanned = Math.max(
 	MUFASSIR_SUMMIT_2026_META.plannedTotalArticles,
 	publishedEntries.length + upcomingCount,
 );
+const progressPct =
+	totalPlanned > 0
+		? Math.min(100, Math.round((publishedEntries.length / totalPlanned) * 100))
+		: 0;
 ---
 
 <section
@@ -87,10 +91,7 @@ const totalPlanned = Math.max(
 						</span>
 					</div>
 					<div class="progress-track" aria-hidden="true">
-						<div
-							class="progress-fill"
-							style={`width: ${Math.min(100, Math.max(8, Math.round((publishedEntries.length / totalPlanned) * 100)))}%`}
-						/>
+						<div class="progress-fill" style={`width: ${progressPct}%`} />
 					</div>
 				</div>
 

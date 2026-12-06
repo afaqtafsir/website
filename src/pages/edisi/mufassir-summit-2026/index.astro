@@ -28,10 +28,10 @@ const totalPlanned = Math.max(
 	MUFASSIR_SUMMIT_2026_META.plannedTotalArticles,
 	published.length + upcoming.length,
 );
-const progressPct = Math.min(
-	100,
-	Math.max(8, Math.round((published.length / totalPlanned) * 100)),
-);
+const progressPct =
+	totalPlanned > 0
+		? Math.min(100, Math.round((published.length / totalPlanned) * 100))
+		: 0;
 ---
 
 <Base
