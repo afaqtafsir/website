@@ -12,11 +12,15 @@ import Sidebar from "../components/home/Sidebar.astro";
 import SpecialEditionSpotlight from "../components/home/SpecialEditionSpotlight.astro";
 import VideoShowcase from "../components/home/VideoShowcase.astro";
 import Base from "../layouts/Base.astro";
-import { getMufassirSummitEntries } from "../utils/edisi";
+import {
+	computeEditionCacheMaxAge,
+	getMufassirSummitEntries,
+} from "../utils/edisi";
 import { formatReadingTime, getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 /* ── 1. Fetch articles, settings, and special edition in parallel ── */
+const now = new Date();
 const [{ entries: allArticles, cacheHint }, settings, specialEdition] =
 	await Promise.all([
 		getEmDashCollection("articles", {
@@ -24,11 +28,20 @@ const [{ entries: allArticles, cacheHint }, settings, specialEdition] =
 			limit: 24,
 		}),
 		getSiteSettings(),
-		getMufassirSummitEntries(),
+		getMufassirSummitEntries(now),
 	]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+	if (specialEdition.upcoming.length > 0) {
+		Astro.cache.set({
+			maxAge: computeEditionCacheMaxAge(specialEdition.upcoming, now),
+			swr: 60,
+			tags: ["edisi-mufassir-summit-2026"],
+		});
+	}
+}
 
 /* ── 2. Batch-fetch categories & enrich every article ─────────── */
 const articleEntryIds = allArticles.map((a) => a.data.id);
