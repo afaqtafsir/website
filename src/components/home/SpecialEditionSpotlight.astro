@@ -32,20 +32,20 @@ const totalPlanned = Math.max(
 						</span>
 						<span class="collab-times" aria-hidden="true">×</span>
 						<span class="collab-partner">
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-								<path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-							</svg>
+							<img
+								src="/images/edisi/mufassir-summit-2026/logo-mufassir-summit.webp"
+								alt="Mufassir Summit 2026"
+								width="33"
+								height="22"
+								class="collab-partner-logo"
+							/>
+							<img
+								src="/images/edisi/mufassir-summit-2026/logo-hmps-iat.webp"
+								alt="HMPS IAT UIN Jakarta"
+								width="26"
+								height="22"
+								class="collab-partner-logo"
+							/>
 							<span>{MUFASSIR_SUMMIT_2026_META.partnerShortName}</span>
 						</span>
 					</div>
@@ -191,30 +191,37 @@ const totalPlanned = Math.max(
 		flex-wrap: wrap;
 		gap: 10px;
 		padding: 6px 14px;
-		background: var(--sky-50);
+		background: var(--white);
 		border: 1px solid var(--sky-200);
 		border-radius: var(--radius-full);
+		box-shadow: var(--shadow-sm);
 		font-size: 0.78rem;
 		font-weight: 700;
 		color: var(--blue-950);
 	}
 
 	:global(.dark) .collab-pill {
-		background: rgba(52, 198, 244, 0.1);
-		border-color: rgba(52, 198, 244, 0.25);
-		color: var(--sky-100);
+		background: var(--white);
+		border-color: rgba(255, 255, 255, 0.85);
+		color: var(--blue-950);
 	}
 
 	.collab-brand,
 	.collab-partner {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: 7px;
 	}
 
 	.collab-logo {
-		width: 20px;
-		height: auto;
+		height: 22px;
+		width: auto;
+		object-fit: contain;
+	}
+
+	.collab-partner-logo {
+		height: 22px;
+		width: auto;
 		object-fit: contain;
 	}
 
@@ -225,10 +232,6 @@ const totalPlanned = Math.max(
 
 	.collab-partner {
 		color: var(--text-brand);
-	}
-
-	:global(.dark) .collab-partner {
-		color: var(--sky-300);
 	}
 
 	.schedule-pill {
