@@ -525,11 +525,32 @@ const relatedEssays = published
 		color: var(--slate-400);
 	}
 
-	.markdown-prose :global(.footnotes h2) {
+	.markdown-prose :global(.footnotes::before) {
+		content: "Catatan Kaki";
+		display: block;
+		font-family: var(--font-serif);
 		font-size: 1rem;
+		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
+		color: var(--blue-950);
 		margin: 0 0 var(--spacing-3);
+	}
+
+	:global(.dark) .markdown-prose :global(.footnotes::before) {
+		color: var(--white);
+	}
+
+	.markdown-prose :global(.footnotes h2.sr-only) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
 	}
 
 	.markdown-prose :global(.footnotes li:target) {
