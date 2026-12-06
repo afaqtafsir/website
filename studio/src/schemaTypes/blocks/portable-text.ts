@@ -24,6 +24,7 @@ export const portableText = defineType({
 					{ title: "Bold", value: "strong" },
 					{ title: "Italic", value: "em" },
 					{ title: "Underline", value: "underline" },
+					{ title: "Superscript", value: "superscript" },
 					{ title: "Code", value: "code" },
 				],
 				annotations: [
