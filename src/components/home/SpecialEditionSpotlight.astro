@@ -31,7 +31,13 @@ const totalPlanned = Math.max(
 							<span>Afaq Tafsir</span>
 						</span>
 						<span class="collab-times" aria-hidden="true">×</span>
-						<span class="collab-partner">
+						<a
+							href={MUFASSIR_SUMMIT_2026_META.partnerInstagramUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="collab-partner"
+							title={`Instagram ${MUFASSIR_SUMMIT_2026_META.partnerInstagramHandle}`}
+						>
 							<img
 								src="/images/edisi/mufassir-summit-2026/logo-mufassir-summit.webp"
 								alt="Mufassir Summit 2026"
@@ -47,7 +53,7 @@ const totalPlanned = Math.max(
 								class="collab-partner-logo"
 							/>
 							<span>{MUFASSIR_SUMMIT_2026_META.partnerShortName}</span>
-						</span>
+						</a>
 					</div>
 
 					<span class="schedule-pill">
@@ -232,6 +238,13 @@ const totalPlanned = Math.max(
 
 	.collab-partner {
 		color: var(--text-brand);
+		text-decoration: none;
+		transition: color var(--transition-fast);
+	}
+
+	.collab-partner:hover {
+		color: var(--blue-900);
+		text-decoration: underline;
 	}
 
 	.schedule-pill {

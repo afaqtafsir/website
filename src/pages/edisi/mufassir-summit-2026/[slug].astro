@@ -153,9 +153,35 @@ const relatedEssays = published
 
 				<p class="colophon-text">{MUFASSIR_SUMMIT_2026_META.colophon}</p>
 
-				<a href={MUFASSIR_SUMMIT_2026_META.basePath} class="colophon-back-link">
-					<span>← Lihat Semua Tulisan {MUFASSIR_SUMMIT_2026_META.title}</span>
-				</a>
+				<div class="colophon-footer-row">
+					<a href={MUFASSIR_SUMMIT_2026_META.basePath} class="colophon-back-link">
+						<span>← Lihat Semua Tulisan {MUFASSIR_SUMMIT_2026_META.title}</span>
+					</a>
+					<a
+						href={MUFASSIR_SUMMIT_2026_META.partnerInstagramUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="colophon-ig-link"
+					>
+						<svg
+							width="14"
+							height="14"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+							<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+							<line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+						</svg>
+						<span>{MUFASSIR_SUMMIT_2026_META.partnerInstagramHandle}</span>
+						<span aria-hidden="true">↗</span>
+					</a>
+				</div>
 			</section>
 
 			{/* 5. RELATED ESSAYS IN THIS SPECIAL EDITION */}
@@ -684,6 +710,14 @@ const relatedEssays = published
 		color: var(--slate-300);
 	}
 
+	.colophon-footer-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+	}
+
 	.colophon-back-link {
 		display: inline-flex;
 		align-items: center;
@@ -699,6 +733,41 @@ const relatedEssays = published
 
 	:global(.dark) .colophon-back-link {
 		color: var(--sky-300);
+	}
+
+	.colophon-ig-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 5px 11px;
+		border-radius: var(--radius-full);
+		background: var(--sky-50);
+		border: 1px solid var(--sky-200);
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--text-brand);
+		text-decoration: none;
+		transition:
+			background var(--transition-fast),
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.colophon-ig-link:hover {
+		background: var(--sky-100);
+		border-color: var(--sky-400);
+		color: var(--blue-900);
+	}
+
+	:global(.dark) .colophon-ig-link {
+		background: rgba(52, 198, 244, 0.12);
+		border-color: rgba(52, 198, 244, 0.28);
+		color: var(--sky-300);
+	}
+
+	:global(.dark) .colophon-ig-link:hover {
+		background: rgba(52, 198, 244, 0.2);
+		color: var(--white);
 	}
 
 	/* Related Essays */

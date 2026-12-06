@@ -14,6 +14,8 @@ export const MUFASSIR_SUMMIT_2026_META = {
 	collaborationLabel: "Afaq Tafsir × HMPS IAT UIN Jakarta",
 	partnerName: "HMPS Ilmu Al-Qur'an dan Tafsir UIN Syarif Hidayatullah Jakarta",
 	partnerShortName: "HMPS IAT UIN Jakarta",
+	partnerInstagramHandle: "@hmpsiatuinjkt",
+	partnerInstagramUrl: "https://instagram.com/hmpsiatuinjkt",
 	scheduleLabel: "7–19 Desember 2026",
 	cadenceLabel: "2 Tulisan per Hari",
 	plannedTotalArticles: 25,
