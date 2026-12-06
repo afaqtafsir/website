@@ -1,22 +1,23 @@
-import type { PortableTextBlock } from "emdash";
-
 const WORDS_PER_MINUTE = 200;
 const CJK_CHARACTERS_PER_MINUTE = 500;
 const WHITESPACE_REGEX = /\s+/;
 const CJK_CHARACTER_REGEX =
 	/\p{Script=Han}|\p{Script=Hangul}|\p{Script=Hiragana}|\p{Script=Katakana}/gu;
 
-type PortableTextSpan = {
+export interface PortableTextBlockLike {
 	_type: string;
-	text?: string;
-};
+	children?: Array<{
+		_type?: string;
+		text?: string;
+	}>;
+}
 
-type PortableTextTextBlock = PortableTextBlock & {
+function isTextBlock(
+	block: PortableTextBlockLike,
+): block is PortableTextBlockLike & {
 	_type: "block";
-	children: PortableTextSpan[];
-};
-
-function isTextBlock(block: PortableTextBlock): block is PortableTextTextBlock {
+	children: Array<{ _type?: string; text?: string }>;
+} {
 	return block._type === "block" && Array.isArray(block.children);
 }
 
@@ -31,7 +32,9 @@ function countCjkCharacters(text: string): number {
 /**
  * Extract plain text from Portable Text blocks
  */
-export function extractText(blocks: PortableTextBlock[] | undefined): string {
+export function extractText(
+	blocks: PortableTextBlockLike[] | null | undefined,
+): string {
 	if (!blocks || !Array.isArray(blocks)) return "";
 
 	return blocks
@@ -41,17 +44,27 @@ export function extractText(blocks: PortableTextBlock[] | undefined): string {
 				.filter(
 					(child) => child._type === "span" && typeof child.text === "string",
 				)
-				.map((span) => span.text)
+				.map((span) => span.text ?? "")
 				.join(""),
 		)
 		.join(" ");
 }
 
 /**
+ * Calculate reading time in minutes from a precomputed GROQ word count
+ */
+export function getReadingTimeFromWordCount(
+	wordCount: number | null | undefined,
+): number {
+	if (!wordCount || wordCount <= 0) return 1;
+	return Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE));
+}
+
+/**
  * Calculate reading time in minutes from Portable Text content
  */
 export function getReadingTime(
-	content: PortableTextBlock[] | undefined,
+	content: PortableTextBlockLike[] | null | undefined,
 ): number {
 	const text = extractText(content);
 	const cjkCharacterCount = countCjkCharacters(text);
@@ -80,7 +93,7 @@ export function formatReadingTime(
  * Convenience helper to compute and format reading time directly from Portable Text content
  */
 export function getArticleReadingTime(
-	content: PortableTextBlock[] | undefined,
+	content: PortableTextBlockLike[] | null | undefined,
 	options?: { short?: boolean },
 ): string {
 	return formatReadingTime(getReadingTime(content), options);

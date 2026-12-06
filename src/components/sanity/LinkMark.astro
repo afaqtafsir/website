@@ -1,0 +1,14 @@
+---
+const { node } = Astro.props;
+const href = node?.markDef?.href || "#";
+const isExternal =
+	node?.markDef?.openInNewTab !== false && /^https?:\/\//i.test(href);
+---
+
+<a
+	href={href}
+	target={isExternal ? "_blank" : undefined}
+	rel={isExternal ? "noopener noreferrer" : undefined}
+>
+	<slot />
+</a>

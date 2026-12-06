@@ -1,0 +1,40 @@
+---
+import SanityImage from "./SanityImage.astro";
+
+const { node } = Astro.props;
+---
+
+<figure class="pt-figure">
+	<SanityImage
+		image={node}
+		alt={node?.alt || node?.caption || ""}
+		width={960}
+		class="pt-image"
+	/>
+	{node?.caption && <figcaption class="pt-figcaption">{node.caption}</figcaption>}
+</figure>
+
+<style>
+	.pt-figure {
+		margin: var(--spacing-8) 0;
+	}
+
+	.pt-image {
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-md);
+		display: block;
+	}
+
+	.pt-figcaption {
+		margin-top: var(--spacing-2);
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: var(--slate-600);
+		text-align: center;
+	}
+
+	:global(.dark) .pt-figcaption {
+		color: var(--slate-400);
+	}
+</style>
