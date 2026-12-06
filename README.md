@@ -47,10 +47,37 @@ A clean, minimal blog built with [EmDash](https://github.com/emdash-cms/emdash) 
 ## Local Development
 
 ```bash
-pnpm install
-pnpm bootstrap
-pnpm dev
+bun install
+bun run dev
 ```
+
+### Preview with production content
+
+Authenticate to the production EmDash instance once with an administrator
+account. Then refresh the local snapshot and start its development server.
+
+```bash
+bunx --no-install emdash login --url https://www.afaqtafsir.id
+bun run sync:prod
+bun run dev:prod
+```
+
+Open the loopback URL Astro prints, usually `http://127.0.0.1:4322`. The snapshot
+uses your current checkout, so edits update the preview as usual. To refresh the
+data later, rerun `bun run sync:prod` and restart `bun run dev:prod`.
+
+The sync exports content, schema, settings, and uploaded media, skipping comments.
+It starts a temporary loopback server with fresh local D1 and R2 state and switches
+the snapshot only after EmDash verifies the import. The regular `bun run dev`
+command still uses its own state. The export leaves a transfer record in the
+production EmDash audit log. See the [EmDash site transfer guide](https://docs.emdashcms.com/guides/site-transfer/).
+
+EmDash transfers exclude user accounts, secrets, and custom tables such as
+`article_views`. Popular Articles therefore starts with the publication-date
+ordering. Snapshots can contain drafts and author email addresses. They are stored
+under the Git-ignored `.wrangler/prod-snapshots/`. To reclaim disk space, stop any
+snapshot previews and remove older `snapshot-*` directories. The `current` file
+names the snapshot used by `bun run dev:prod`.
 
 ## Deploying
 

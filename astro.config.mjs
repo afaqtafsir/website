@@ -1,3 +1,5 @@
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import cloudflare from "@astrojs/cloudflare";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import react from "@astrojs/react";
@@ -6,10 +8,17 @@ import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 import { google } from "emdash/auth/providers/google";
 
+const snapshotDirectory = process.env.AFAQ_PROD_SNAPSHOT_DIR;
+const snapshotAdapterOptions = snapshotDirectory && {
+	persistState: { path: join(snapshotDirectory, "state") },
+	remoteBindings: false,
+	inspectorPort: false,
+};
+
 export default defineConfig({
 	site: "https://www.afaqtafsir.id",
 	output: "server",
-	adapter: cloudflare(),
+	adapter: cloudflare(snapshotAdapterOptions || undefined),
 	cache: {
 		provider: cacheCloudflare(),
 	},
@@ -24,8 +33,41 @@ export default defineConfig({
 			database: d1({ binding: "DB", session: "auto" }),
 			storage: r2({ binding: "MEDIA" }),
 		}),
+		Boolean(snapshotDirectory) && {
+			name: "production-snapshot",
+			hooks: {
+				"astro:server:start": async ({ address }) => {
+					if (address.address !== "127.0.0.1") {
+						throw new Error(
+							"The production snapshot server must use the loopback address.",
+						);
+					}
+					await writeFile(
+						join(snapshotDirectory, "port"),
+						String(address.port),
+					);
+				},
+			},
+		},
 	],
 	vite: {
+		cacheDir: snapshotDirectory
+			? "node_modules/.vite-prod-snapshot"
+			: undefined,
+		server: {
+			fs: {
+				// Preserve Vite's default blocklist and keep private snapshots out of HTTP responses.
+				deny: [
+					".env",
+					".env.*",
+					"*.{crt,pem,key,p12,pfx,cer,der}",
+					".npmrc",
+					".yarnrc.yml",
+					"**/.git/**",
+					"**/.wrangler/prod-snapshots/**",
+				],
+			},
+		},
 		optimizeDeps: {
 			exclude: ["astro/app/manifest"],
 		},

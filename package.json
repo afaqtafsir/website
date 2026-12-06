@@ -9,6 +9,8 @@
 	},
 	"scripts": {
 		"dev": "astro dev",
+		"dev:prod": "bun scripts/prod-snapshot.js serve",
+		"sync:prod": "bun scripts/prod-snapshot.js sync",
 		"build": "astro build",
 		"preview": "astro preview",
 		"deploy": "astro build && wrangler deploy",
