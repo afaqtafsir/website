@@ -7,21 +7,26 @@ import SpecialEditionSpotlight from "../components/home/SpecialEditionSpotlight.
 import VideoShowcase from "../components/home/VideoShowcase.astro";
 import Base from "../layouts/Base.astro";
 import { sanityClient } from "../sanity/client";
-import { ALL_ARTICLES_QUERY, SITE_SETTINGS_QUERY } from "../sanity/queries";
-import { getMufassirSummitEntries } from "../utils/edisi";
+import {
+	ALL_ARTICLES_QUERY,
+	FEATURED_EDITION_QUERY,
+	SITE_SETTINGS_QUERY,
+} from "../sanity/queries";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
 } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-/* ── 1. Fetch articles, settings, and special edition in parallel ── */
-const now = new Date();
-const [allArticles, settings, specialEdition] = await Promise.all([
+/* ── 1. Fetch articles, settings, and featured edition in parallel ── */
+const [allArticles, settings, featuredEdition] = await Promise.all([
 	sanityClient.fetch(ALL_ARTICLES_QUERY),
 	sanityClient.fetch(SITE_SETTINGS_QUERY),
-	getMufassirSummitEntries(now),
+	sanityClient.fetch(FEATURED_EDITION_QUERY),
 ]);
+const editionArticles = featuredEdition
+	? allArticles.filter((a) => a.edition?._id === featuredEdition._id)
+	: [];
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 /* ── 2. Enrich every article with primary category & reading time ── */
@@ -73,10 +78,12 @@ const popularArticles = enriched.slice(0, 5);
 
 <Base title={siteTitle} description={siteTagline}>
   <div class="homepage-container">
-    <SpecialEditionSpotlight
-      publishedEntries={specialEdition.published}
-      upcomingCount={specialEdition.upcoming.length}
-    />
+    {featuredEdition && (
+      <SpecialEditionSpotlight
+        edition={featuredEdition}
+        articles={editionArticles}
+      />
+    )}
     <HeroBento lead={leadHero} secondaries={secondaryHeroes} />
     <VideoShowcase />
 

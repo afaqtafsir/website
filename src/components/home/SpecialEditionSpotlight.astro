@@ -1,145 +1,188 @@
 ---
-import { MUFASSIR_SUMMIT_2026_META } from "../../content/edisi/mufassir-summit-2026/meta";
-import type { MufassirSummitEntry } from "../../utils/edisi";
-import { formatIndonesianDate } from "../../utils/edisi";
+import type {
+	ALL_ARTICLES_QUERY_RESULT,
+	FEATURED_EDITION_QUERY_RESULT,
+} from "../../sanity/types";
+import { getReadingTimeFromWordCount } from "../../utils/reading-time";
+import SanityImage from "../sanity/SanityImage.astro";
 
 interface Props {
-	publishedEntries: MufassirSummitEntry[];
-	upcomingCount: number;
+	edition: NonNullable<FEATURED_EDITION_QUERY_RESULT>;
+	articles: ALL_ARTICLES_QUERY_RESULT;
 }
 
-const { publishedEntries, upcomingCount } = Astro.props;
-const featuredEntries = publishedEntries.slice(0, 3);
+const { edition, articles } = Astro.props;
+const basePath = `/edisi/${edition.slug}`;
+const featuredArticles = articles.slice(0, 3);
 const totalPlanned = Math.max(
-	MUFASSIR_SUMMIT_2026_META.plannedTotalArticles,
-	publishedEntries.length + upcomingCount,
+	edition.plannedTotalArticles ?? 0,
+	articles.length,
 );
 const progressPct =
 	totalPlanned > 0
-		? Math.min(100, Math.round((publishedEntries.length / totalPlanned) * 100))
+		? Math.min(100, Math.round((articles.length / totalPlanned) * 100))
 		: 0;
+const partnerLogos = (edition.partnerLogos ?? []).filter((logo) =>
+	Boolean(logo?.asset),
+);
+
+function formatIndonesianDate(date: string | null | undefined) {
+	if (!date) return "";
+	return new Date(date).toLocaleDateString("id-ID", {
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		timeZone: "Asia/Jakarta",
+	});
+}
 ---
 
 <section
 	class="special-edition-section"
-	aria-label={`Edisi Khusus: ${MUFASSIR_SUMMIT_2026_META.title}`}
+	aria-label={`Edisi Khusus: ${edition.title}`}
 >
 	<div class="edition-spotlight-card">
 		<div class="spotlight-top">
 			<div class="spotlight-brand-col">
 				{/* Co-branding & schedule row */}
 				<div class="spotlight-meta-row">
-					<div class="collab-pill" aria-label={MUFASSIR_SUMMIT_2026_META.collaborationLabel}>
+					<div class="collab-pill" aria-label={edition.collaborationLabel || edition.title}>
 						<span class="collab-brand">
 							<img src="/logo.png" alt="Afaq Tafsir" width="22" height="21" class="collab-logo" />
 							<span>Afaq Tafsir</span>
 						</span>
-						<span class="collab-times" aria-hidden="true">×</span>
-						<a
-							href={MUFASSIR_SUMMIT_2026_META.partnerInstagramUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="collab-partner"
-							title={`Instagram ${MUFASSIR_SUMMIT_2026_META.partnerInstagramHandle}`}
-						>
-							<img
-								src="/images/edisi/mufassir-summit-2026/logo-mufassir-summit.webp"
-								alt="Mufassir Summit 2026"
-								width="33"
-								height="22"
-								class="collab-partner-logo"
-							/>
-							<img
-								src="/images/edisi/mufassir-summit-2026/logo-hmps-iat.webp"
-								alt="HMPS IAT UIN Jakarta"
-								width="26"
-								height="22"
-								class="collab-partner-logo"
-							/>
-							<span>{MUFASSIR_SUMMIT_2026_META.partnerShortName}</span>
-						</a>
+						{edition.partnerShortName && (
+							<>
+								<span class="collab-times" aria-hidden="true">×</span>
+								{edition.partnerInstagramUrl ? (
+									<a
+										href={edition.partnerInstagramUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="collab-partner"
+										title={edition.partnerInstagramHandle ? `Instagram ${edition.partnerInstagramHandle}` : edition.partnerShortName}
+									>
+										{partnerLogos.map((logo) => (
+											<SanityImage
+												image={logo}
+												alt={logo.alt || edition.partnerShortName || edition.title}
+												width={80}
+												class="collab-partner-logo"
+											/>
+										))}
+										<span>{edition.partnerShortName}</span>
+									</a>
+								) : (
+									<span class="collab-partner">
+										{partnerLogos.map((logo) => (
+											<SanityImage
+												image={logo}
+												alt={logo.alt || edition.partnerShortName || edition.title}
+												width={80}
+												class="collab-partner-logo"
+											/>
+										))}
+										<span>{edition.partnerShortName}</span>
+									</span>
+								)}
+							</>
+						)}
 					</div>
 
-					<span class="schedule-pill">
-						Edisi Khusus • {MUFASSIR_SUMMIT_2026_META.scheduleLabel}
-					</span>
+					{edition.scheduleLabel && (
+						<span class="schedule-pill">
+							Edisi Khusus • {edition.scheduleLabel}
+						</span>
+					)}
 				</div>
 
 				<h2 class="spotlight-title">
-					<a href={MUFASSIR_SUMMIT_2026_META.basePath}>
-						{MUFASSIR_SUMMIT_2026_META.title}
+					<a href={basePath}>
+						{edition.title}
 					</a>
 				</h2>
 
-				<p class="spotlight-theme">
-					“{MUFASSIR_SUMMIT_2026_META.themeQuote}”
-				</p>
+				{edition.themeQuote && (
+					<p class="spotlight-theme">
+						“{edition.themeQuote}”
+					</p>
+				)}
 
-				<p class="spotlight-desc">
-					{MUFASSIR_SUMMIT_2026_META.description}
-				</p>
+				{edition.description && (
+					<p class="spotlight-desc">
+						{edition.description}
+					</p>
+				)}
 			</div>
 
 			<div class="spotlight-action-col">
 				<div class="progress-box">
 					<div class="progress-stats">
 						<span class="progress-count">
-							<strong>{publishedEntries.length}</strong> dari {totalPlanned} tulisan terbit
+							<strong>{articles.length}</strong> dari {totalPlanned} tulisan terbit
 						</span>
-						<span class="progress-cadence">
-							{MUFASSIR_SUMMIT_2026_META.cadenceLabel}
-						</span>
+						{edition.cadenceLabel && (
+							<span class="progress-cadence">
+								{edition.cadenceLabel}
+							</span>
+						)}
 					</div>
 					<div class="progress-track" aria-hidden="true">
 						<div class="progress-fill" style={`width: ${progressPct}%`} />
 					</div>
 				</div>
 
-				<a href={MUFASSIR_SUMMIT_2026_META.basePath} class="btn-explore-edition">
+				<a href={basePath} class="btn-explore-edition">
 					<span>Jelajahi Edisi Khusus</span>
 					<span aria-hidden="true">→</span>
 				</a>
 			</div>
 		</div>
 
-		{featuredEntries.length > 0 && (
+		{featuredArticles.length > 0 && (
 			<div class="spotlight-articles-grid">
-				{featuredEntries.map((entry) => {
-					const href = `${MUFASSIR_SUMMIT_2026_META.basePath}/${entry.id}`;
+				{featuredArticles.map((article) => {
+					const href = `/${article.slug}`;
+					const primaryAuthor = article.authors?.[0];
+					const readingMinutes = getReadingTimeFromWordCount(article.wordCount);
 					return (
 						<article class="edition-mini-card">
-							<a href={href} class="mini-thumb-link" aria-label={entry.data.title}>
+							<a href={href} class="mini-thumb-link" aria-label={article.title}>
 								<div class="mini-thumb">
-									{entry.data.thumbnail ? (
-										<img
-											src={entry.data.thumbnail}
-											alt={entry.data.thumbnailAlt || entry.data.title}
-											loading="lazy"
-											decoding="async"
+									{article.featuredImage?.asset ? (
+										<SanityImage
+											image={article.featuredImage}
+											alt={article.featuredImage.alt || article.title}
+											width={540}
+											height={304}
 										/>
 									) : (
 										<div class="mini-thumb-fallback">
-											<span>MUFASSIR SUMMIT 2026</span>
+											<span>{edition.title.toUpperCase()}</span>
 										</div>
 									)}
 								</div>
 							</a>
 
 							<div class="mini-body">
-								<span class="mini-part-label">
-									{entry.data.affiliation}
-								</span>
+								{primaryAuthor?.affiliation && (
+									<span class="mini-part-label">
+										{primaryAuthor.affiliation}
+									</span>
+								)}
 
 								<h3 class="mini-title">
-									<a href={href}>{entry.data.title}</a>
+									<a href={href}>{article.title}</a>
 								</h3>
 
 								<div class="mini-meta">
-									<span class="mini-author">{entry.data.author}</span>
+									<span class="mini-author">
+										{primaryAuthor?.name || "Redaksi Afaq Tafsir"}
+									</span>
 									<span class="meta-sep">•</span>
-									<time>{formatIndonesianDate(entry.data.publishedAt)}</time>
+									<time>{formatIndonesianDate(article.publishedAt)}</time>
 									<span class="meta-sep">•</span>
-									<span>{entry.data.readingMinutes} mnt</span>
+									<span>{readingMinutes} mnt</span>
 								</div>
 							</div>
 						</article>
@@ -226,7 +269,7 @@ const progressPct =
 		object-fit: contain;
 	}
 
-	.collab-partner-logo {
+	:global(.collab-partner-logo) {
 		height: 22px;
 		width: auto;
 		object-fit: contain;
@@ -243,7 +286,7 @@ const progressPct =
 		transition: color var(--transition-fast);
 	}
 
-	.collab-partner:hover {
+	a.collab-partner:hover {
 		color: var(--blue-900);
 		text-decoration: underline;
 	}
@@ -457,14 +500,14 @@ const progressPct =
 		background: var(--blue-950);
 	}
 
-	.mini-thumb img {
+	.mini-thumb :global(img) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		transition: transform 0.35s ease;
 	}
 
-	.edition-mini-card:hover .mini-thumb img {
+	.edition-mini-card:hover .mini-thumb :global(img) {
 		transform: scale(1.03);
 	}
 

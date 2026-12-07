@@ -104,9 +104,18 @@ if (article) {
 	}
 
 	const allArticles = await sanityClient.fetch(ALL_ARTICLES_QUERY);
-	relatedArticles = allArticles
-		.filter((a) => a._id !== article._id)
-		.slice(0, 3);
+	const otherArticles = allArticles.filter((a) => a._id !== article._id);
+	if (article.edition?._id) {
+		const sameEdition = otherArticles.filter(
+			(a) => a.edition?._id === article.edition?._id,
+		);
+		const rest = otherArticles.filter(
+			(a) => a.edition?._id !== article.edition?._id,
+		);
+		relatedArticles = [...sameEdition, ...rest].slice(0, 3);
+	} else {
+		relatedArticles = otherArticles.slice(0, 3);
+	}
 }
 ---
 
@@ -137,6 +146,11 @@ if (article) {
 					<a href={`/kategori/${primaryCategory.slug}`} class="badge-category">
 						{primaryCategory.title}
 					</a>
+					{article.edition?.slug && (
+						<a href={`/edisi/${article.edition.slug}`} class="badge-edition">
+							{article.edition.title}
+						</a>
+					)}
 				</div>
 
 				<h1 class="article-headline">{article.title}</h1>
@@ -244,6 +258,41 @@ if (article) {
 						</a>
 					</div>
 				</section>
+
+				{/* 4b. EDITION COLOPHON CARD (if article belongs to a Special Edition) */}
+				{article.edition?.slug && (
+					<section class="edition-colophon-card" aria-label={`Tentang ${article.edition.title}`} data-pagefind-ignore>
+						<div class="edition-colophon-top">
+							<span class="edition-colophon-badge">
+								{article.edition.collaborationLabel || `Edisi Khusus: ${article.edition.title}`}
+							</span>
+							{article.edition.scheduleLabel && (
+								<span class="edition-colophon-schedule">
+									{article.edition.scheduleLabel}
+								</span>
+							)}
+						</div>
+						{article.edition.colophon && (
+							<p class="edition-colophon-text">{article.edition.colophon}</p>
+						)}
+						<div class="edition-colophon-footer">
+							<a href={`/edisi/${article.edition.slug}`} class="edition-colophon-back">
+								<span>← Lihat Semua Tulisan {article.edition.title}</span>
+							</a>
+							{article.edition.partnerInstagramUrl && article.edition.partnerInstagramHandle && (
+								<a
+									href={article.edition.partnerInstagramUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="edition-colophon-ig"
+								>
+									<span>{article.edition.partnerInstagramHandle}</span>
+									<span aria-hidden="true">↗</span>
+								</a>
+							)}
+						</div>
+					</section>
+				)}
 
 				{/* 5. KAJIAN TERKAIT (3-CARD GRID) */}
 				{relatedArticles.length > 0 && (
@@ -961,6 +1010,137 @@ if (article) {
 
 	.meta-sep {
 		opacity: 0.5;
+	}
+
+	/* Special Edition Badge & Colophon */
+	.badge-edition {
+		display: inline-block;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		padding: 4px 12px;
+		border-radius: var(--radius-full);
+		background: var(--gold-100);
+		color: var(--gold-600);
+		text-decoration: none;
+		transition: background var(--transition-fast);
+	}
+
+	.badge-edition:hover {
+		background: var(--gold-200, #fde68a);
+	}
+
+	:global(.dark) .badge-edition {
+		background: rgba(217, 119, 6, 0.22);
+		color: var(--gold-400);
+	}
+
+	.edition-colophon-card {
+		margin: 0 0 var(--spacing-12);
+		background: linear-gradient(180deg, var(--white) 0%, #f8fcff 100%);
+		border: 1px solid var(--sky-200);
+		border-left: 4px solid var(--gold-500);
+		border-radius: var(--radius-lg);
+		padding: var(--spacing-6);
+		box-shadow: var(--shadow-sm);
+	}
+
+	:global(.dark) .edition-colophon-card {
+		background: var(--blue-950);
+		border-color: rgba(52, 198, 244, 0.22);
+		border-left-color: var(--gold-500);
+	}
+
+	.edition-colophon-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: var(--spacing-3);
+	}
+
+	.edition-colophon-badge {
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--text-brand);
+	}
+
+	:global(.dark) .edition-colophon-badge {
+		color: var(--sky-300);
+	}
+
+	.edition-colophon-schedule {
+		font-size: 0.74rem;
+		font-weight: 700;
+		color: var(--gold-600);
+		background: var(--gold-100);
+		padding: 2px 9px;
+		border-radius: var(--radius-full);
+	}
+
+	:global(.dark) .edition-colophon-schedule {
+		background: rgba(217, 119, 6, 0.2);
+		color: var(--gold-400);
+	}
+
+	.edition-colophon-text {
+		font-size: 0.88rem;
+		line-height: 1.65;
+		color: var(--slate-700);
+		margin: 0 0 var(--spacing-4);
+	}
+
+	:global(.dark) .edition-colophon-text {
+		color: var(--slate-300);
+	}
+
+	.edition-colophon-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+	}
+
+	.edition-colophon-back {
+		display: inline-flex;
+		align-items: center;
+		font-size: 0.86rem;
+		font-weight: 700;
+		color: var(--text-brand);
+		text-decoration: none;
+	}
+
+	.edition-colophon-back:hover {
+		text-decoration: underline;
+	}
+
+	:global(.dark) .edition-colophon-back {
+		color: var(--sky-300);
+	}
+
+	.edition-colophon-ig {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 5px 11px;
+		border-radius: var(--radius-full);
+		background: var(--sky-50);
+		border: 1px solid var(--sky-200);
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--text-brand);
+		text-decoration: none;
+	}
+
+	:global(.dark) .edition-colophon-ig {
+		background: rgba(52, 198, 244, 0.12);
+		border-color: rgba(52, 198, 244, 0.28);
+		color: var(--sky-300);
 	}
 
 	/* Responsive */
