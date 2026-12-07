@@ -203,12 +203,17 @@ h6 {
 	font-weight: 700;
 	text-decoration: none;
 	padding: 0 2px;
+	scroll-margin-top: calc(var(--nav-height, 64px) + var(--spacing-6));
 	transition: var(--transition-fast);
 }
 
 .footnote-ref:hover {
 	color: var(--gold-600);
 	text-decoration: underline;
+}
+
+.footnote-target {
+	scroll-margin-top: calc(var(--nav-height, 64px) + var(--spacing-6));
 }
 
 .footnote-target:target {
