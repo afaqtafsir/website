@@ -202,18 +202,27 @@ export async function fetchUthmaniVerses(
 }
 
 /**
+ * Strips mushaf page-division ornaments (e.g. Rub El Hizb `۞`, U+06DE) that
+ * Quran.com includes on quarter-hizb boundary verses but do not belong in
+ * standalone article quote boxes.
+ */
+function cleanMushafQuoteText(text: string): string {
+	return text.replace(/\u06DE\s*/g, "").trim();
+}
+
+/**
  * Formats one or more Uthmani verses into a single display string.
  * Single ayah: bare Uthmani text.
  * Multiple ayahs: each ayah followed by Arabic-Indic end-of-ayah marker ﴿١١﴾.
  */
 export function formatUthmaniQuote(verses: QuranComVerse[]): string {
 	if (verses.length === 1) {
-		return verses[0].text_uthmani.trim();
+		return cleanMushafQuoteText(verses[0].text_uthmani);
 	}
 	return verses
 		.map((v) => {
 			const ayahNum = Number(v.verse_key.split(":")[1]);
-			return `${v.text_uthmani.trim()} ﴿${toArabicIndicNumber(ayahNum)}﴾`;
+			return `${cleanMushafQuoteText(v.text_uthmani)} ﴿${toArabicIndicNumber(ayahNum)}﴾`;
 		})
 		.join(" ");
 }

@@ -21,7 +21,10 @@ const AyatBlockSchema = z.object({
 	reference: z.string().min(1),
 	arabic: z.string().optional(),
 	translation: z.string().optional(),
+	partial: z.boolean().optional(),
 });
+
+const ELLIPSIS_EDGE_RE = /^(?:\.{3}|…)\s*|\s*(?:\.{3}|…)$/g;
 
 const AYAT_FENCE_RE = /```ayat\r?\n([\s\S]*?)```/g;
 
@@ -139,6 +142,24 @@ for (const chapter of selected) {
 		});
 
 		const currentArabic = block.arabic?.trim() ?? "";
+
+		if (block.partial) {
+			const coreArabic = currentArabic.replace(ELLIPSIS_EDGE_RE, "").trim();
+			if (coreArabic.length > 0 && formattedArabic.includes(coreArabic)) {
+				console.log(
+					`[MATCH] Ch. ${chapter.id} | ${block.reference} (partial matches Quran.com Uthmani)`,
+				);
+			} else {
+				console.error(
+					`[FAIL] Ch. ${chapter.id} | ${block.reference} (partial excerpt is not a verbatim slice of Quran.com Uthmani)`,
+				);
+				console.error(`  partial: ${currentArabic || "(empty)"}`);
+				console.error(`  full:    ${formattedArabic}`);
+				hasErrors = true;
+			}
+			continue;
+		}
+
 		if (currentArabic !== formattedArabic) {
 			changedBlocks += 1;
 			fileChanged = true;
