@@ -40,6 +40,8 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 | `src/components/sanity/` | `SanityImage`, `SanityPortableText`, and custom block/mark renderers |
 | `src/layouts/Base.astro` | Base layout, navigation, theme toggle, search trigger |
 | `src/pages/` | Static pages + `/api/views/*` SSR endpoints |
+| `scripts/lib/quran-com.ts` | Reusable Quran.com API v4 Uthmani verse fetcher with Zod validation & local cache |
+| `scripts/import-anthology/` | PDF splitter, Quranic ayat syncer, Markdown AST validator, and Sanity draft importer |
 
 ## Rules & Conventions
 
@@ -51,4 +53,5 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 - **Pagefind:** Keep `data-pagefind-body` on main article/page containers and `data-pagefind-ignore` on chrome (breadcrumbs, badges, author cards, related grids) so search results stay clean.
 - **Author directory (`/penulis`):** Authors with 0 published articles are intentionally filtered out of `/penulis` while still having `/penulis/[slug]` profiles and appearing in Studio pickers.
 - **Special editions (`/edisi/[slug]`):** Editions are managed as `edition` documents in Sanity. Edition articles are regular `article` documents linked via `article.edition` and served at the unified `/[slug]` route.
+- **Quranic Arabic (`ayatQuote`):** Never hand-transcribe Quranic Arabic or copy garbled Arabic from PDF text layers. Always fetch or verify authoritative Uthmani script from Quran.com API v4 via `scripts/lib/quran-com.ts` (or `bun scripts/import-anthology/sync-ayat.ts --chapters <ids>` for anthology Markdown imports, `--check` to verify).
 - **Docs:** Current Cloudflare Free-tier limits live in `docs/CLOUDFLARE_RESOURCE_LIMITS_AND_MONITORING.md`. Historical pre-migration EmDash docs are archived under `docs/archive/emdash/`.

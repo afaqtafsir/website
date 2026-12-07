@@ -16,13 +16,17 @@ Reusable 3-step pipeline for splitting the anthology PDF, validating per-chapter
 bun scripts/import-anthology/split-pdf.ts
 bun scripts/import-anthology/split-pdf.ts --chapters 03,11
 
-# 2. Validate Markdown (frontmatter, sequential 1..N footnotes, ayat blocks, PDF artifact leaks)
+# 2. Sync authoritative Uthmani Arabic from Quran.com API v4 (Zod-validated & cached)
+bun scripts/import-anthology/sync-ayat.ts --chapters 03,11
+bun scripts/import-anthology/sync-ayat.ts --chapters 03,11 --check
+
+# 3. Validate Markdown (frontmatter, sequential 1..N footnotes, ayat blocks, PDF artifact leaks)
 bun scripts/import-anthology/validate.ts --chapters 03,11
 
-# 3. Dry-run import against staging or production (verifies Sanity author/edition/category slugs)
+# 4. Dry-run import against staging or production (verifies Sanity author/edition/category slugs)
 bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging --dry-run
 
-# 4. Import as idempotent drafts into staging or production
+# 5. Import as idempotent drafts into staging or production
 SANITY_API_WRITE_TOKEN=... bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging
 SANITY_API_WRITE_TOKEN=... bun scripts/import-anthology/import.ts --chapters 03,11 --dataset production
 ```
