@@ -34,7 +34,13 @@
 		"@astrojs/check": "^0.9.12",
 		"@biomejs/biome": "2.6.8",
 		"@cloudflare/workers-types": "^5.20261123.1",
+		"@types/mdast": "^4.0.4",
 		"pagefind": "^1.6.0",
-		"wrangler": "^4.167.0"
+		"remark-frontmatter": "^5.0.0",
+		"remark-gfm": "^4.0.1",
+		"remark-parse": "^11.0.0",
+		"unified": "^11.0.5",
+		"wrangler": "^4.167.0",
+		"yaml": "^2.9.1"
 	}
 }

@@ -1,0 +1,34 @@
+# Anthology Import Pipeline (`Ayat-Ayat Untuk Bumi`)
+
+Reusable 3-step pipeline for splitting the anthology PDF, validating per-chapter intermediate Markdown, and importing drafts into Sanity CMS.
+
+## Directory Layout
+
+- `references/ayat-ayat-untuk-bumi.pdf` — Master PDF (gitignored)
+- `references/chapters/manifest.json` — 24-chapter metadata & PDF page ranges (gitignored)
+- `references/chapters/pdf/` — Per-chapter PDFs for side-by-side editorial review (gitignored)
+- `references/chapters/md/` — Intermediate Markdown files with GFM footnotes (`[^1]..[^N]`) and ` ```ayat ` blocks (gitignored)
+
+## Commands
+
+```bash
+# 1. Split master PDF into per-chapter PDFs (all or selected)
+bun scripts/import-anthology/split-pdf.ts
+bun scripts/import-anthology/split-pdf.ts --chapters 03,11
+
+# 2. Validate Markdown (frontmatter, sequential 1..N footnotes, ayat blocks, PDF artifact leaks)
+bun scripts/import-anthology/validate.ts --chapters 03,11
+
+# 3. Dry-run import against staging or production (verifies Sanity author/edition/category slugs)
+bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging --dry-run
+
+# 4. Import as idempotent drafts into staging or production
+SANITY_API_WRITE_TOKEN=... bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging
+SANITY_API_WRITE_TOKEN=... bun scripts/import-anthology/import.ts --chapters 03,11 --dataset production
+```
+
+## Notes
+
+- Imports default to `drafts.article-aab-ch-<id>` so re-runs update drafts idempotently without publishing live content.
+- Footnotes in Sanity are stored as inline `footnote` annotations with no hardcoded numbers, so every standalone article starts at `1` automatically.
+- Use `--publish` only if you intentionally want to write directly to the published document ID instead of a draft.
