@@ -51,13 +51,13 @@ bun run preview     # preview built static + worker output locally
 
 Connect this single Git repository to two independent Cloudflare Workers:
 
-1. **Blog (`afaqtafsir-website`):**
+1. **Blog (`website`):**
    - Root directory: `/`
    - Build watch paths: exclude `studio/**`
    - Build command: `bun run build`
    - Environment variable: `PUBLIC_SANITY_DATASET=production` (or `staging` on preview branches)
    - Configure a Cloudflare **Deploy Hook** and wire a Sanity GROQ webhook (published documents) to trigger automatic static rebuilds on publish.
-2. **Studio (`afaqtafsir-studio`):**
+2. **Studio (`studio`):**
    - Root directory: `studio`
    - Build watch paths: include `studio/**`
    - Build command: `bun run build`
