@@ -19,6 +19,7 @@ export const structure: StructureResolver = (S) =>
 				),
 			S.divider(),
 			S.documentTypeListItem("article").title("Artikel"),
+			S.documentTypeListItem("edition").title("Edisi Khusus"),
 			S.documentTypeListItem("page").title("Halaman"),
 			S.documentTypeListItem("author").title("Penulis"),
 			S.divider(),
@@ -29,7 +30,9 @@ export const structure: StructureResolver = (S) =>
 				return (
 					id != null &&
 					!SINGLETON_TYPES.has(id) &&
-					!["article", "page", "author", "category", "tag"].includes(id)
+					!["article", "edition", "page", "author", "category", "tag"].includes(
+						id,
+					)
 				);
 			}),
 		]);

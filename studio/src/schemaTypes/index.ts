@@ -3,12 +3,14 @@ import { portableText } from "./blocks/portable-text";
 import { article } from "./documents/article";
 import { author } from "./documents/author";
 import { category } from "./documents/category";
+import { edition } from "./documents/edition";
 import { page } from "./documents/page";
 import { siteSettings } from "./documents/site-settings";
 import { tag } from "./documents/tag";
 
 export const schemaTypes = [
 	article,
+	edition,
 	page,
 	author,
 	category,

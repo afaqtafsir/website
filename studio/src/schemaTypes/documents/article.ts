@@ -123,6 +123,14 @@ export const article = defineType({
 			],
 		}),
 		defineField({
+			name: "edition",
+			title: "Edisi Khusus",
+			description: "Opsional: tautkan artikel ini ke sebuah Edisi Khusus.",
+			type: "reference",
+			to: [{ type: "edition" }],
+			group: "metadata",
+		}),
+		defineField({
 			name: "heroSlot",
 			title: "Slot Hero Bento",
 			description:
