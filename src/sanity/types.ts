@@ -188,6 +188,13 @@ export type TagReference = {
   [internalGroqTypeReferenceTo]?: "tag";
 };
 
+export type EditionReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "edition";
+};
+
 export type Article = {
   _id: string;
   _type: "article";
@@ -224,9 +231,50 @@ export type Article = {
       _key: string;
     } & TagReference
   >;
+  edition?: EditionReference;
   heroSlot?: "none" | "lead" | "secondary";
   isFeatured?: boolean;
   legacyId?: string;
+};
+
+export type Edition = {
+  _id: string;
+  _type: "edition";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  badge?: string;
+  themeQuote?: string;
+  anthologyTitle?: string;
+  description?: string;
+  colophon?: string;
+  isFeaturedOnHome?: boolean;
+  collaborationLabel?: string;
+  partnerName?: string;
+  partnerShortName?: string;
+  partnerInstagramHandle?: string;
+  partnerInstagramUrl?: string;
+  partnerLogos?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+    _key: string;
+  }>;
+  scheduleLabel?: string;
+  cadenceLabel?: string;
+  plannedTotalArticles?: number;
+  campusCount?: number;
+  editors?: Array<string>;
+  contributors?: Array<
+    {
+      _key: string;
+    } & AuthorReference
+  >;
 };
 
 export type SanityReleaseMetadata = {
@@ -379,7 +427,9 @@ export type AllSanitySchemaTypes =
   | AuthorReference
   | CategoryReference
   | TagReference
+  | EditionReference
   | Article
+  | Edition
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -416,7 +466,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
 
 // Source: ../src/sanity/queries.ts
 // Variable: ALL_ARTICLES_QUERY
-// Query: *[_type == "article" && defined(slug.current)] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "wordCount": count(string::split(pt::text(body), " "))  }
+// Query: *[_type == "article" && defined(slug.current)] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "edition": edition->{    _id,    title,    "slug": slug.current,    collaborationLabel,    scheduleLabel,    colophon,    partnerInstagramHandle,    partnerInstagramUrl  },  "wordCount": count(string::split(pt::text(body), " "))  }
 export type ALL_ARTICLES_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -479,12 +529,22 @@ export type ALL_ARTICLES_QUERY_RESULT = Array<{
     title: string;
     slug: string;
   }> | null;
+  edition: {
+    _id: string;
+    title: string;
+    slug: string;
+    collaborationLabel: string | null;
+    scheduleLabel: string | null;
+    colophon: string | null;
+    partnerInstagramHandle: string | null;
+    partnerInstagramUrl: string | null;
+  } | null;
   wordCount: number;
 }>;
 
 // Source: ../src/sanity/queries.ts
 // Variable: ARTICLE_BY_SLUG_QUERY
-// Query: *[_type == "article" && slug.current == $slug][0]{      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "wordCount": count(string::split(pt::text(body), " ")),    _updatedAt,    body[]{      ...,      _type == "image" => {          asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop      }    }  }
+// Query: *[_type == "article" && slug.current == $slug][0]{      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "edition": edition->{    _id,    title,    "slug": slug.current,    collaborationLabel,    scheduleLabel,    colophon,    partnerInstagramHandle,    partnerInstagramUrl  },  "wordCount": count(string::split(pt::text(body), " ")),    _updatedAt,    body[]{      ...,      _type == "image" => {          asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop      }    }  }
 export type ARTICLE_BY_SLUG_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -547,6 +607,16 @@ export type ARTICLE_BY_SLUG_QUERY_RESULT = {
     title: string;
     slug: string;
   }> | null;
+  edition: {
+    _id: string;
+    title: string;
+    slug: string;
+    collaborationLabel: string | null;
+    scheduleLabel: string | null;
+    colophon: string | null;
+    partnerInstagramHandle: string | null;
+    partnerInstagramUrl: string | null;
+  } | null;
   wordCount: number;
   _updatedAt: string;
   body: Array<
@@ -756,7 +826,7 @@ export type ALL_CATEGORIES_QUERY_RESULT = Array<{
 
 // Source: ../src/sanity/queries.ts
 // Variable: ARTICLES_BY_CATEGORY_QUERY
-// Query: *[_type == "article" && defined(slug.current) && $categoryId in categories[]._ref] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "wordCount": count(string::split(pt::text(body), " "))  }
+// Query: *[_type == "article" && defined(slug.current) && $categoryId in categories[]._ref] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "edition": edition->{    _id,    title,    "slug": slug.current,    collaborationLabel,    scheduleLabel,    colophon,    partnerInstagramHandle,    partnerInstagramUrl  },  "wordCount": count(string::split(pt::text(body), " "))  }
 export type ARTICLES_BY_CATEGORY_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -819,6 +889,16 @@ export type ARTICLES_BY_CATEGORY_QUERY_RESULT = Array<{
     title: string;
     slug: string;
   }> | null;
+  edition: {
+    _id: string;
+    title: string;
+    slug: string;
+    collaborationLabel: string | null;
+    scheduleLabel: string | null;
+    colophon: string | null;
+    partnerInstagramHandle: string | null;
+    partnerInstagramUrl: string | null;
+  } | null;
   wordCount: number;
 }>;
 
@@ -833,7 +913,7 @@ export type ALL_TAGS_QUERY_RESULT = Array<{
 
 // Source: ../src/sanity/queries.ts
 // Variable: ARTICLES_BY_TAG_QUERY
-// Query: *[_type == "article" && defined(slug.current) && $tagId in tags[]._ref] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "wordCount": count(string::split(pt::text(body), " "))  }
+// Query: *[_type == "article" && defined(slug.current) && $tagId in tags[]._ref] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "edition": edition->{    _id,    title,    "slug": slug.current,    collaborationLabel,    scheduleLabel,    colophon,    partnerInstagramHandle,    partnerInstagramUrl  },  "wordCount": count(string::split(pt::text(body), " "))  }
 export type ARTICLES_BY_TAG_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -896,6 +976,16 @@ export type ARTICLES_BY_TAG_QUERY_RESULT = Array<{
     title: string;
     slug: string;
   }> | null;
+  edition: {
+    _id: string;
+    title: string;
+    slug: string;
+    collaborationLabel: string | null;
+    scheduleLabel: string | null;
+    colophon: string | null;
+    partnerInstagramHandle: string | null;
+    partnerInstagramUrl: string | null;
+  } | null;
   wordCount: number;
 }>;
 
@@ -931,7 +1021,7 @@ export type ALL_AUTHORS_QUERY_RESULT = Array<{
 
 // Source: ../src/sanity/queries.ts
 // Variable: ARTICLES_BY_AUTHOR_QUERY
-// Query: *[_type == "article" && defined(slug.current) && $authorId in authors[]._ref] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "wordCount": count(string::split(pt::text(body), " "))  }
+// Query: *[_type == "article" && defined(slug.current) && $authorId in authors[]._ref] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "edition": edition->{    _id,    title,    "slug": slug.current,    collaborationLabel,    scheduleLabel,    colophon,    partnerInstagramHandle,    partnerInstagramUrl  },  "wordCount": count(string::split(pt::text(body), " "))  }
 export type ARTICLES_BY_AUTHOR_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -994,6 +1084,194 @@ export type ARTICLES_BY_AUTHOR_QUERY_RESULT = Array<{
     title: string;
     slug: string;
   }> | null;
+  edition: {
+    _id: string;
+    title: string;
+    slug: string;
+    collaborationLabel: string | null;
+    scheduleLabel: string | null;
+    colophon: string | null;
+    partnerInstagramHandle: string | null;
+    partnerInstagramUrl: string | null;
+  } | null;
+  wordCount: number;
+}>;
+
+// Source: ../src/sanity/queries.ts
+// Variable: ALL_EDITIONS_QUERY
+// Query: *[_type == "edition" && defined(slug.current)] | order(_createdAt desc){      _id,  title,  "slug": slug.current,  badge,  themeQuote,  anthologyTitle,  description,  colophon,  isFeaturedOnHome,  collaborationLabel,  partnerName,  partnerShortName,  partnerInstagramHandle,  partnerInstagramUrl,  partnerLogos[]{    _key,      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  scheduleLabel,  cadenceLabel,  plannedTotalArticles,  campusCount,  editors,  "contributors": contributors[]->{    _id,    name,    "slug": slug.current,    affiliation  }  }
+export type ALL_EDITIONS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  badge: string | null;
+  themeQuote: string | null;
+  anthologyTitle: string | null;
+  description: string | null;
+  colophon: string | null;
+  isFeaturedOnHome: boolean | null;
+  collaborationLabel: string | null;
+  partnerName: string | null;
+  partnerShortName: string | null;
+  partnerInstagramHandle: string | null;
+  partnerInstagramUrl: string | null;
+  partnerLogos: Array<{
+    _key: string;
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number;
+          height: number;
+          aspectRatio: number;
+        } | null;
+      } | null;
+    } | null;
+    alt: string | null;
+    caption: null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+  }> | null;
+  scheduleLabel: string | null;
+  cadenceLabel: string | null;
+  plannedTotalArticles: number | null;
+  campusCount: number | null;
+  editors: Array<string> | null;
+  contributors: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    affiliation: string | null;
+  }> | null;
+}>;
+
+// Source: ../src/sanity/queries.ts
+// Variable: FEATURED_EDITION_QUERY
+// Query: *[_type == "edition" && defined(slug.current) && isFeaturedOnHome == true] | order(_createdAt desc)[0]{      _id,  title,  "slug": slug.current,  badge,  themeQuote,  anthologyTitle,  description,  colophon,  isFeaturedOnHome,  collaborationLabel,  partnerName,  partnerShortName,  partnerInstagramHandle,  partnerInstagramUrl,  partnerLogos[]{    _key,      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  scheduleLabel,  cadenceLabel,  plannedTotalArticles,  campusCount,  editors,  "contributors": contributors[]->{    _id,    name,    "slug": slug.current,    affiliation  }  }
+export type FEATURED_EDITION_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  badge: string | null;
+  themeQuote: string | null;
+  anthologyTitle: string | null;
+  description: string | null;
+  colophon: string | null;
+  isFeaturedOnHome: true;
+  collaborationLabel: string | null;
+  partnerName: string | null;
+  partnerShortName: string | null;
+  partnerInstagramHandle: string | null;
+  partnerInstagramUrl: string | null;
+  partnerLogos: Array<{
+    _key: string;
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number;
+          height: number;
+          aspectRatio: number;
+        } | null;
+      } | null;
+    } | null;
+    alt: string | null;
+    caption: null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+  }> | null;
+  scheduleLabel: string | null;
+  cadenceLabel: string | null;
+  plannedTotalArticles: number | null;
+  campusCount: number | null;
+  editors: Array<string> | null;
+  contributors: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    affiliation: string | null;
+  }> | null;
+} | null;
+
+// Source: ../src/sanity/queries.ts
+// Variable: ARTICLES_BY_EDITION_QUERY
+// Query: *[_type == "article" && defined(slug.current) && edition._ref == $editionId] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  subheadline,  excerpt,  publishedAt,  heroSlot,  isFeatured,  featuredImage {      asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop  },  "authors": authors[]->{    _id,    name,    "slug": slug.current,    affiliation,    bio,    avatar {        asset->{    _id,    url,    metadata {      lqip,      dimensions { width, height, aspectRatio }    }  },  alt,  caption,  hotspot,  crop    }  },  "categories": categories[]->{    _id,    title,    "slug": slug.current  },  "tags": tags[]->{    _id,    title,    "slug": slug.current  },  "edition": edition->{    _id,    title,    "slug": slug.current,    collaborationLabel,    scheduleLabel,    colophon,    partnerInstagramHandle,    partnerInstagramUrl  },  "wordCount": count(string::split(pt::text(body), " "))  }
+export type ARTICLES_BY_EDITION_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  subheadline: string | null;
+  excerpt: string;
+  publishedAt: string;
+  heroSlot: "lead" | "none" | "secondary" | null;
+  isFeatured: boolean | null;
+  featuredImage: {
+    asset: {
+      _id: string;
+      url: string;
+      metadata: {
+        lqip: string | null;
+        dimensions: {
+          width: number;
+          height: number;
+          aspectRatio: number;
+        } | null;
+      } | null;
+    } | null;
+    alt: string;
+    caption: string | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+  } | null;
+  authors: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    affiliation: string | null;
+    bio: string | null;
+    avatar: {
+      asset: {
+        _id: string;
+        url: string;
+        metadata: {
+          lqip: string | null;
+          dimensions: {
+            width: number;
+            height: number;
+            aspectRatio: number;
+          } | null;
+        } | null;
+      } | null;
+      alt: string | null;
+      caption: null;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+    } | null;
+  }> | null;
+  categories: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+  }> | null;
+  tags: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+  }> | null;
+  edition: {
+    _id: string;
+    title: string;
+    slug: string;
+    collaborationLabel: string | null;
+    scheduleLabel: string | null;
+    colophon: string | null;
+    partnerInstagramHandle: string | null;
+    partnerInstagramUrl: string | null;
+  } | null;
   wordCount: number;
 }>;
 
@@ -1001,17 +1279,20 @@ export type ARTICLES_BY_AUTHOR_QUERY_RESULT = Array<{
 declare global {
   interface SanityQueries {
     '\n  *[_id == "siteSettings"][0]{\n    siteTitle,\n    siteTagline,\n    siteSubtagline,\n    primaryNav[]{\n      _key,\n      label,\n      url,\n      openInNewTab\n    }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
-    '\n  *[_type == "article" && defined(slug.current)] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ALL_ARTICLES_QUERY_RESULT;
-    '\n  *[_type == "article" && slug.current == $slug][0]{\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n,\n    _updatedAt,\n    body[]{\n      ...,\n      _type == "image" => {\n        \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n      }\n    }\n  }\n': ARTICLE_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "article" && defined(slug.current)] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "edition": edition->{\n    _id,\n    title,\n    "slug": slug.current,\n    collaborationLabel,\n    scheduleLabel,\n    colophon,\n    partnerInstagramHandle,\n    partnerInstagramUrl\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ALL_ARTICLES_QUERY_RESULT;
+    '\n  *[_type == "article" && slug.current == $slug][0]{\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "edition": edition->{\n    _id,\n    title,\n    "slug": slug.current,\n    collaborationLabel,\n    scheduleLabel,\n    colophon,\n    partnerInstagramHandle,\n    partnerInstagramUrl\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n,\n    _updatedAt,\n    body[]{\n      ...,\n      _type == "image" => {\n        \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n      }\n    }\n  }\n': ARTICLE_BY_SLUG_QUERY_RESULT;
     '\n  *[_type == "article" && defined(slug.current)]{\n    "slug": slug.current\n  }\n': ALL_ARTICLE_SLUGS_QUERY_RESULT;
     '\n  *[_type == "page" && defined(slug.current)]{\n    _id,\n    title,\n    "slug": slug.current,\n    body[]{\n      ...,\n      _type == "image" => {\n        \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n      }\n    }\n  }\n': ALL_PAGES_QUERY_RESULT;
     '\n  *[_type == "page" && slug.current == $slug][0]{\n    _id,\n    title,\n    "slug": slug.current,\n    body[]{\n      ...,\n      _type == "image" => {\n        \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n      }\n    }\n  }\n': PAGE_BY_SLUG_QUERY_RESULT;
     '\n  *[_type == "category" && defined(slug.current)] | order(title asc){\n    _id,\n    title,\n    "slug": slug.current,\n    description\n  }\n': ALL_CATEGORIES_QUERY_RESULT;
-    '\n  *[_type == "article" && defined(slug.current) && $categoryId in categories[]._ref] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_CATEGORY_QUERY_RESULT;
+    '\n  *[_type == "article" && defined(slug.current) && $categoryId in categories[]._ref] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "edition": edition->{\n    _id,\n    title,\n    "slug": slug.current,\n    collaborationLabel,\n    scheduleLabel,\n    colophon,\n    partnerInstagramHandle,\n    partnerInstagramUrl\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_CATEGORY_QUERY_RESULT;
     '\n  *[_type == "tag" && defined(slug.current)] | order(title asc){\n    _id,\n    title,\n    "slug": slug.current\n  }\n': ALL_TAGS_QUERY_RESULT;
-    '\n  *[_type == "article" && defined(slug.current) && $tagId in tags[]._ref] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_TAG_QUERY_RESULT;
+    '\n  *[_type == "article" && defined(slug.current) && $tagId in tags[]._ref] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "edition": edition->{\n    _id,\n    title,\n    "slug": slug.current,\n    collaborationLabel,\n    scheduleLabel,\n    colophon,\n    partnerInstagramHandle,\n    partnerInstagramUrl\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_TAG_QUERY_RESULT;
     '\n  *[_type == "author" && defined(slug.current)]{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    },\n    "articleCount": count(*[_type == "article" && defined(slug.current) && references(^._id)])\n  } | order(articleCount desc, name asc)\n': ALL_AUTHORS_QUERY_RESULT;
-    '\n  *[_type == "article" && defined(slug.current) && $authorId in authors[]._ref] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_AUTHOR_QUERY_RESULT;
+    '\n  *[_type == "article" && defined(slug.current) && $authorId in authors[]._ref] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "edition": edition->{\n    _id,\n    title,\n    "slug": slug.current,\n    collaborationLabel,\n    scheduleLabel,\n    colophon,\n    partnerInstagramHandle,\n    partnerInstagramUrl\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_AUTHOR_QUERY_RESULT;
+    '\n  *[_type == "edition" && defined(slug.current)] | order(_createdAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  badge,\n  themeQuote,\n  anthologyTitle,\n  description,\n  colophon,\n  isFeaturedOnHome,\n  collaborationLabel,\n  partnerName,\n  partnerShortName,\n  partnerInstagramHandle,\n  partnerInstagramUrl,\n  partnerLogos[]{\n    _key,\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  scheduleLabel,\n  cadenceLabel,\n  plannedTotalArticles,\n  campusCount,\n  editors,\n  "contributors": contributors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation\n  }\n\n  }\n': ALL_EDITIONS_QUERY_RESULT;
+    '\n  *[_type == "edition" && defined(slug.current) && isFeaturedOnHome == true] | order(_createdAt desc)[0]{\n    \n  _id,\n  title,\n  "slug": slug.current,\n  badge,\n  themeQuote,\n  anthologyTitle,\n  description,\n  colophon,\n  isFeaturedOnHome,\n  collaborationLabel,\n  partnerName,\n  partnerShortName,\n  partnerInstagramHandle,\n  partnerInstagramUrl,\n  partnerLogos[]{\n    _key,\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  scheduleLabel,\n  cadenceLabel,\n  plannedTotalArticles,\n  campusCount,\n  editors,\n  "contributors": contributors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation\n  }\n\n  }\n': FEATURED_EDITION_QUERY_RESULT;
+    '\n  *[_type == "article" && defined(slug.current) && edition._ref == $editionId] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  subheadline,\n  excerpt,\n  publishedAt,\n  heroSlot,\n  isFeatured,\n  featuredImage {\n    \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n  },\n  "authors": authors[]->{\n    _id,\n    name,\n    "slug": slug.current,\n    affiliation,\n    bio,\n    avatar {\n      \n  asset->{\n    _id,\n    url,\n    metadata {\n      lqip,\n      dimensions { width, height, aspectRatio }\n    }\n  },\n  alt,\n  caption,\n  hotspot,\n  crop\n\n    }\n  },\n  "categories": categories[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "tags": tags[]->{\n    _id,\n    title,\n    "slug": slug.current\n  },\n  "edition": edition->{\n    _id,\n    title,\n    "slug": slug.current,\n    collaborationLabel,\n    scheduleLabel,\n    colophon,\n    partnerInstagramHandle,\n    partnerInstagramUrl\n  },\n  "wordCount": count(string::split(pt::text(body), " "))\n\n  }\n': ARTICLES_BY_EDITION_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
