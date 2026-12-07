@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { createClient } from "@sanity/client";
 import {
@@ -26,6 +27,7 @@ const { values } = parseArgs({
 		"dry-run": { type: "boolean", default: false },
 		ndjson: { type: "boolean", default: false },
 		publish: { type: "boolean", default: false },
+		"overwrite-avatars": { type: "boolean", default: false },
 		manifest: { type: "string", short: "m" },
 		dir: { type: "string", short: "d" },
 		help: { type: "boolean", short: "h" },
@@ -42,6 +44,7 @@ Options:
       --dry-run              Validate Markdown and verify Sanity references without writing
       --ndjson               Print validated Sanity documents as NDJSON to stdout without writing
       --publish              Write directly to published ID instead of drafts.<id> (default: draft)
+      --overwrite-avatars    Replace existing author avatars in Sanity when authorAvatar is set
   -m, --manifest <path>      Path to manifest.json (default: references/chapters/manifest.json)
   -d, --dir <dir>            Directory containing chapter .md files (default: references/chapters/md)
   -h, --help                 Show this help message
@@ -63,6 +66,7 @@ if (dataset !== "staging" && dataset !== "production") {
 const dryRun = Boolean(values["dry-run"]);
 const ndjsonMode = Boolean(values.ndjson);
 const publishDirect = Boolean(values.publish);
+const overwriteAvatars = Boolean(values["overwrite-avatars"]);
 const token =
 	process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_AUTH_TOKEN;
 
@@ -86,30 +90,66 @@ const client = createClient({
 	token,
 });
 
+interface SanityAuthorDoc {
+	_id: string;
+	_type: "author";
+	name: string;
+	slug: { _type: "slug"; current: string };
+	affiliation?: string;
+	bio?: string;
+	avatar?: {
+		_type: "image";
+		asset?: { _type: "reference"; _ref: string };
+		alt?: string;
+		crop?: Record<string, unknown>;
+		hotspot?: Record<string, unknown>;
+	};
+	legacyId?: string;
+}
+
 interface SanityLookup {
-	authors: Array<{ _id: string; name: string; slug: string }>;
+	authors: SanityAuthorDoc[];
 	editions: Array<{ _id: string; title: string; slug: string }>;
 	categories: Array<{ _id: string; title: string; slug: string }>;
 	tags: Array<{ _id: string; title: string; slug: string }>;
 }
 
 const lookup = await client.fetch<SanityLookup>(`{
-  "authors": *[_type == "author" && !(_id in path("drafts.**"))]{_id, name, "slug": slug.current},
+  "authors": *[_type == "author" && !(_id in path("drafts.**"))]{
+    _id, _type, name, slug, affiliation, bio, avatar, legacyId
+  },
   "editions": *[_type == "edition" && !(_id in path("drafts.**"))]{_id, title, "slug": slug.current},
   "categories": *[_type == "category" && !(_id in path("drafts.**"))]{_id, title, "slug": slug.current},
   "tags": *[_type == "tag" && !(_id in path("drafts.**"))]{_id, title, "slug": slug.current}
 }`);
 
-const authorBySlug = new Map(lookup.authors.map((a) => [a.slug, a]));
+const authorBySlug = new Map(lookup.authors.map((a) => [a.slug.current, a]));
 const editionBySlug = new Map(lookup.editions.map((e) => [e.slug, e]));
 const categoryBySlug = new Map(lookup.categories.map((c) => [c.slug, c]));
 const tagBySlug = new Map(lookup.tags.map((t) => [t.slug, t]));
 
-const docsToWrite: Array<{
+type SanityDocPayload = { _id: string; _type: string } & Record<
+	string,
+	unknown
+>;
+
+interface PendingArticleDoc {
 	chapterId: string;
-	doc: Record<string, unknown>;
+	doc: SanityDocPayload;
+	featuredImagePath?: string;
+	featuredImageAlt?: string;
 	summary: string;
-}> = [];
+}
+
+interface PendingAuthorDoc {
+	authorId: string;
+	authorName: string;
+	doc: SanityDocPayload;
+	avatarPath: string;
+}
+
+const docsToWrite: PendingArticleDoc[] = [];
+const authorUpdatesById = new Map<string, PendingAuthorDoc>();
 
 let hasErrors = false;
 
@@ -189,19 +229,55 @@ for (const chapter of selected) {
 		}
 	}
 
+	let featuredImagePath: string | undefined;
+	if (fm.featuredImage) {
+		const resolvedThumb = resolve(process.cwd(), fm.featuredImage);
+		if (!existsSync(resolvedThumb)) {
+			console.error(
+				`[FAIL] Ch. ${chapter.id}: featuredImage not found at ${fm.featuredImage}`,
+			);
+			hasErrors = true;
+		} else {
+			featuredImagePath = resolvedThumb;
+		}
+	}
+
+	let avatarPath: string | undefined;
+	if (fm.authorAvatar) {
+		const resolvedAvatar = resolve(process.cwd(), fm.authorAvatar);
+		if (!existsSync(resolvedAvatar)) {
+			console.error(
+				`[FAIL] Ch. ${chapter.id}: authorAvatar not found at ${fm.authorAvatar}`,
+			);
+			hasErrors = true;
+		} else {
+			avatarPath = resolvedAvatar;
+		}
+	}
+
 	if (hasErrors) continue;
 
 	const baseId = `article-aab-ch-${fm.chapter}`;
 	const docId = publishDirect ? baseId : `drafts.${baseId}`;
 	const publishedAt = fm.publishedAt ?? new Date().toISOString();
+	const featuredImageAlt = fm.featuredImageAlt ?? fm.title;
 
-	const doc: Record<string, unknown> = {
+	const doc: SanityDocPayload = {
 		_id: docId,
 		_type: "article",
 		title: fm.title,
 		slug: { _type: "slug", current: fm.slug },
 		...(fm.subheadline ? { subheadline: fm.subheadline } : {}),
 		excerpt: fm.excerpt,
+		...(featuredImagePath
+			? {
+					featuredImage: {
+						_type: "image",
+						_sanityAsset: `image@${pathToFileURL(featuredImagePath).href}`,
+						alt: featuredImageAlt,
+					},
+				}
+			: {}),
 		body: parsed.body,
 		publishedAt,
 		authors: [
@@ -219,8 +295,47 @@ for (const chapter of selected) {
 		legacyId: `aab-ch-${fm.chapter}`,
 	};
 
-	const summary = `${docId} | "${fm.title}" | author=${author.name} | edition=${edition?.title ?? "none"} | ${parsed.stats.blocks} blocks, ${parsed.stats.ayatQuotes} ayat, ${parsed.stats.tables} tables, ${parsed.stats.footnotes} footnotes`;
-	docsToWrite.push({ chapterId: chapter.id, doc, summary });
+	const hasExistingAvatar = Boolean(author.avatar?.asset?._ref);
+	let avatarStatus = "none";
+	if (avatarPath) {
+		if (hasExistingAvatar && !overwriteAvatars) {
+			avatarStatus = "EXISTS(skip)";
+		} else {
+			avatarStatus = hasExistingAvatar ? "OVERWRITE" : "WILL-UPLOAD";
+			if (!authorUpdatesById.has(author._id)) {
+				const updatedAuthorDoc: SanityDocPayload = {
+					_id: author._id,
+					_type: "author",
+					name: author.name,
+					slug: author.slug,
+					...(author.affiliation ? { affiliation: author.affiliation } : {}),
+					...(author.bio ? { bio: author.bio } : {}),
+					...(author.legacyId ? { legacyId: author.legacyId } : {}),
+					avatar: {
+						_type: "image",
+						_sanityAsset: `image@${pathToFileURL(avatarPath).href}`,
+						alt: author.name,
+					},
+				};
+				authorUpdatesById.set(author._id, {
+					authorId: author._id,
+					authorName: author.name,
+					doc: updatedAuthorDoc,
+					avatarPath,
+				});
+			}
+		}
+	}
+
+	const thumbStatus = featuredImagePath ? "OK" : "none";
+	const summary = `${docId} | "${fm.title}" | author=${author.name} | edition=${edition?.title ?? "none"} | ${parsed.stats.blocks} blocks, ${parsed.stats.ayatQuotes} ayat, ${parsed.stats.tables} tables, ${parsed.stats.footnotes} footnotes | thumb=${thumbStatus} | avatar=${avatarStatus}`;
+	docsToWrite.push({
+		chapterId: chapter.id,
+		doc,
+		featuredImagePath,
+		featuredImageAlt,
+		summary,
+	});
 
 	for (const warn of parsed.warnings) {
 		console.warn(`  WARN [Ch. ${chapter.id}]: ${warn}`);
@@ -232,7 +347,12 @@ if (hasErrors) {
 	process.exit(1);
 }
 
+const authorDocsToWrite = [...authorUpdatesById.values()];
+
 if (ndjsonMode) {
+	for (const item of authorDocsToWrite) {
+		process.stdout.write(`${JSON.stringify(item.doc)}\n`);
+	}
 	for (const item of docsToWrite) {
 		process.stdout.write(`${JSON.stringify(item.doc)}\n`);
 	}
@@ -252,15 +372,57 @@ if (dryRun) {
 	for (const item of docsToWrite) {
 		console.log(`[DRY-RUN] Would upsert ${item.summary}`);
 	}
-} else if (token) {
-	for (const item of docsToWrite) {
-		await client.createOrReplace(
-			item.doc as { _id: string; _type: string } & Record<string, unknown>,
+	for (const item of authorDocsToWrite) {
+		console.log(
+			`[DRY-RUN] Would update author ${item.authorId} (${item.authorName}) avatar from ${basename(item.avatarPath)}`,
 		);
+	}
+} else if (token) {
+	for (const item of authorDocsToWrite) {
+		const buffer = await readFile(item.avatarPath);
+		const uploaded = await client.assets.upload("image", buffer, {
+			filename: basename(item.avatarPath),
+		});
+		const docToReplace: SanityDocPayload = {
+			...item.doc,
+			avatar: {
+				_type: "image",
+				asset: { _type: "reference", _ref: uploaded._id },
+				alt: item.authorName,
+			},
+		};
+		await client.createOrReplace(docToReplace);
+		console.log(
+			`[OK] Updated author ${item.authorId} (${item.authorName}) avatar`,
+		);
+	}
+	for (const item of docsToWrite) {
+		const docToReplace: SanityDocPayload = { ...item.doc };
+		if (item.featuredImagePath) {
+			const buffer = await readFile(item.featuredImagePath);
+			const uploaded = await client.assets.upload("image", buffer, {
+				filename: basename(item.featuredImagePath),
+			});
+			docToReplace.featuredImage = {
+				_type: "image",
+				asset: { _type: "reference", _ref: uploaded._id },
+				alt: item.featuredImageAlt,
+			};
+		}
+		await client.createOrReplace(docToReplace);
 		console.log(`[OK] Upserted ${item.summary}`);
 	}
 } else {
-	const ndjson = `${docsToWrite.map((item) => JSON.stringify(item.doc)).join("\n")}\n`;
+	const allDocs = [
+		...authorDocsToWrite.map((item) => item.doc),
+		...docsToWrite.map((item) => item.doc),
+	];
+	const ndjson = `${allDocs.map((doc) => JSON.stringify(doc)).join("\n")}\n`;
+	for (const item of authorDocsToWrite) {
+		console.log(
+			`[IMPORT] Author avatar ${item.authorId} (${item.authorName}) <- ${basename(item.avatarPath)}`,
+		);
+	}
 	for (const item of docsToWrite) {
 		console.log(`[IMPORT] ${item.summary}`);
 	}
@@ -297,5 +459,5 @@ if (dryRun) {
 }
 
 console.log(
-	`\nDone (${docsToWrite.length} article${docsToWrite.length === 1 ? "" : "s"}).`,
+	`\nDone (${docsToWrite.length} article${docsToWrite.length === 1 ? "" : "s"}, ${authorDocsToWrite.length} author avatar${authorDocsToWrite.length === 1 ? "" : "s"}).`,
 );

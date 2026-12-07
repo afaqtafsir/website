@@ -30,6 +30,9 @@ export interface ArticleFrontmatter {
 	publishedAt?: string;
 	bookPages?: string;
 	sourceFootnotes?: string;
+	featuredImage?: string;
+	featuredImageAlt?: string;
+	authorAvatar?: string;
 }
 
 export interface PortableTextSpan {
@@ -238,6 +241,9 @@ function parseFrontmatter(
 		publishedAt,
 		bookPages: asNonEmptyString(data.bookPages) ?? undefined,
 		sourceFootnotes: asNonEmptyString(data.sourceFootnotes) ?? undefined,
+		featuredImage: asNonEmptyString(data.featuredImage) ?? undefined,
+		featuredImageAlt: asNonEmptyString(data.featuredImageAlt) ?? undefined,
+		authorAvatar: asNonEmptyString(data.authorAvatar) ?? undefined,
 	};
 }
 

@@ -78,6 +78,28 @@ for (const chapter of selected) {
 				`Frontmatter authorSlug "${result.frontmatter.authorSlug}" differs from manifest authorSlug "${chapter.authorSlug}".`,
 			);
 		}
+		if (result.frontmatter.featuredImage) {
+			const thumbPath = resolve(
+				process.cwd(),
+				result.frontmatter.featuredImage,
+			);
+			if (!existsSync(thumbPath)) {
+				result.errors.push(
+					`Frontmatter featuredImage not found at ${result.frontmatter.featuredImage}`,
+				);
+			}
+		}
+		if (result.frontmatter.authorAvatar) {
+			const avatarPath = resolve(
+				process.cwd(),
+				result.frontmatter.authorAvatar,
+			);
+			if (!existsSync(avatarPath)) {
+				result.errors.push(
+					`Frontmatter authorAvatar not found at ${result.frontmatter.authorAvatar}`,
+				);
+			}
+		}
 	}
 
 	const status = result.errors.length === 0 ? "OK" : "FAIL";

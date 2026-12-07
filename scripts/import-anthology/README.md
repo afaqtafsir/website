@@ -8,6 +8,8 @@ Reusable 3-step pipeline for splitting the anthology PDF, validating per-chapter
 - `references/chapters/manifest.json` — 24-chapter metadata & PDF page ranges (gitignored)
 - `references/chapters/pdf/` — Per-chapter PDFs for side-by-side editorial review (gitignored)
 - `references/chapters/md/` — Intermediate Markdown files with GFM footnotes (`[^1]..[^N]`) and ` ```ayat ` blocks (gitignored)
+- `references/chapters/thumbnails/` — Extracted 16:9 WebP article cover thumbnails (gitignored)
+- `references/profile-pictures/` — Author profile photos referenced via `authorAvatar` frontmatter (gitignored)
 
 ## Commands
 
@@ -36,4 +38,5 @@ bun scripts/import-anthology/import.ts --chapters 03,11 --dataset production
 - Imports default to `drafts.article-aab-ch-<id>` so re-runs update drafts idempotently without publishing live content.
 - Authentication uses your existing Sanity CLI session (`sanity datasets import`) automatically—no static API write token needed. (Set `SANITY_API_WRITE_TOKEN` only if running in headless CI, or pass `--ndjson` to inspect raw NDJSON output.)
 - Footnotes in Sanity are stored as inline `footnote` annotations with no hardcoded numbers, so every standalone article starts at `1` automatically.
+- Optional frontmatter `featuredImage` (plus optional `featuredImageAlt`, defaulting to `title`) and `authorAvatar` accept repo-relative image paths and upload automatically via Sanity's `_sanityAsset` (`image@file://...`) in CLI session mode or `client.assets.upload()` when a write token is set. Existing Sanity author avatars are preserved by default unless `--overwrite-avatars` is passed.
 - Use `--publish` only if you intentionally want to write directly to the published document ID instead of a draft.
