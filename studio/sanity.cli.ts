@@ -11,4 +11,9 @@ export default defineCliConfig({
 		generates: "../src/sanity/types.ts",
 		overloadClientMethods: true,
 	},
+	vite: {
+		resolve: {
+			tsconfigPaths: false,
+		},
+	},
 });
