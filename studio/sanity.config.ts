@@ -1,5 +1,5 @@
 import { visionTool } from "@sanity/vision";
-import { defineConfig } from "sanity";
+import { defineConfig, type PortableTextPluginsProps } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./src/schemaTypes";
 import { structure } from "./src/structure";
@@ -10,6 +10,22 @@ const sharedConfig = {
 	plugins: [structureTool({ structure }), visionTool()],
 	schema: {
 		types: schemaTypes,
+	},
+	form: {
+		components: {
+			portableText: {
+				plugins: (props: PortableTextPluginsProps) =>
+					props.renderDefault({
+						...props,
+						plugins: {
+							...props.plugins,
+							table: {
+								enabled: true,
+							},
+						},
+					}),
+			},
+		},
 	},
 };
 

@@ -5,6 +5,7 @@ import FootnoteMark from "./FootnoteMark.astro";
 import LinkMark from "./LinkMark.astro";
 import PortableImageBlock from "./PortableImageBlock.astro";
 import SuperscriptMark from "./SuperscriptMark.astro";
+import TableBlock from "./TableBlock.astro";
 
 interface Props {
 	value: unknown[] | null | undefined;
@@ -39,6 +40,7 @@ const components = {
 	type: {
 		image: PortableImageBlock,
 		ayatQuote: AyatQuoteBlock,
+		table: TableBlock,
 	},
 	mark: {
 		link: LinkMark,

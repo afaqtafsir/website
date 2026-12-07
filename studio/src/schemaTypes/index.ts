@@ -1,5 +1,6 @@
 import { ayatQuote } from "./blocks/ayat-quote";
 import { portableText } from "./blocks/portable-text";
+import { table } from "./blocks/table";
 import { article } from "./documents/article";
 import { author } from "./documents/author";
 import { category } from "./documents/category";
@@ -20,4 +21,5 @@ export const schemaTypes = [
 	deployTrigger,
 	portableText,
 	ayatQuote,
+	table,
 ];

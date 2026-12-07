@@ -73,6 +73,9 @@ export const portableText = defineType({
 			type: "ayatQuote",
 		}),
 		defineArrayMember({
+			type: "table",
+		}),
+		defineArrayMember({
 			type: "image",
 			icon: ImageIcon,
 			options: { hotspot: true },
