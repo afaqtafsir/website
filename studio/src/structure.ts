@@ -1,7 +1,7 @@
 import { CogIcon } from "@sanity/icons/Cog";
 import type { StructureResolver } from "sanity/structure";
 
-const SINGLETON_TYPES = new Set(["siteSettings"]);
+const SINGLETON_TYPES = new Set(["siteSettings", "deployTrigger"]);
 
 export const structure: StructureResolver = (S) =>
 	S.list()

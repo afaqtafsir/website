@@ -3,6 +3,7 @@ import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./src/schemaTypes";
 import { structure } from "./src/structure";
+import { deployTool } from "./src/tools/DeployTool";
 
 const sharedConfig = {
 	projectId: "z7qbny72",
@@ -19,6 +20,7 @@ export default defineConfig([
 		title: "Afaq Tafsir (Production)",
 		basePath: "/production",
 		dataset: "production",
+		tools: (prev) => [...prev, deployTool],
 	},
 	{
 		...sharedConfig,

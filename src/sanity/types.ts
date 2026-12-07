@@ -71,6 +71,16 @@ export type PortableText = Array<
     }
 >;
 
+export type DeployTrigger = {
+  _id: string;
+  _type: "deployTrigger";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  triggeredAt?: string;
+  note?: string;
+};
+
 export type SiteSettings = {
   _id: string;
   _type: "siteSettings";
@@ -416,6 +426,7 @@ export type AllSanitySchemaTypes =
   | AyatQuote
   | SanityImageAssetReference
   | PortableText
+  | DeployTrigger
   | SiteSettings
   | Tag
   | Slug
