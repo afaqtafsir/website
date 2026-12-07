@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createClient } from "@sanity/client";
 import {
@@ -263,29 +264,35 @@ if (dryRun) {
 	for (const item of docsToWrite) {
 		console.log(`[IMPORT] ${item.summary}`);
 	}
-	const proc = spawnSync(
-		"bunx",
-		[
-			"--cwd",
-			"studio",
-			"sanity",
-			"datasets",
-			"import",
-			"-d",
-			dataset,
-			"--replace",
-			"-",
-		],
-		{
-			input: ndjson,
-			stdio: ["pipe", "inherit", "inherit"],
-		},
-	);
-	if (proc.status !== 0) {
-		console.error(
-			`\nSanity CLI import failed (exit ${proc.status ?? "unknown"}). If not logged in, run: bunx --cwd studio sanity login`,
+	const tempDir = await mkdtemp(join(tmpdir(), "sanity-anthology-"));
+	const tempFile = join(tempDir, `import-${dataset}.ndjson`);
+	try {
+		await writeFile(tempFile, ndjson, "utf8");
+		const proc = spawnSync(
+			"bunx",
+			[
+				"--cwd",
+				"studio",
+				"sanity",
+				"datasets",
+				"import",
+				"-d",
+				dataset,
+				"--replace",
+				tempFile,
+			],
+			{
+				stdio: "inherit",
+			},
 		);
-		process.exit(proc.status ?? 1);
+		if (proc.status !== 0) {
+			console.error(
+				`\nSanity CLI import failed (exit ${proc.status ?? "unknown"}). If not logged in, run: bunx --cwd studio sanity login`,
+			);
+			process.exit(proc.status ?? 1);
+		}
+	} finally {
+		await rm(tempDir, { recursive: true, force: true });
 	}
 }
 
