@@ -1,51 +1,86 @@
 ---
 const { node } = Astro.props;
+
+const rawTranslation =
+	typeof node?.translation === "string" ? node.translation.trim() : "";
+const hasInternalQuotes = /[“”"]/.test(rawTranslation);
+const displayTranslation = rawTranslation
+	? hasInternalQuotes
+		? rawTranslation
+		: `“${rawTranslation}”`
+	: "";
 ---
 
-<div class="ayat-quote-box">
+<figure class="ayat-quote-box">
 	{node?.arabic && (
 		<p class="ayat-arabic" dir="rtl" lang="ar">
 			{node.arabic}
 		</p>
 	)}
-	{node?.translation && <p class="ayat-translation">“{node.translation}”</p>}
-	{node?.reference && <span class="ayat-reference">{node.reference}</span>}
-</div>
+	{(displayTranslation || node?.reference) && (
+		<figcaption class="ayat-meta">
+			{displayTranslation && (
+				<p class="ayat-translation">{displayTranslation}</p>
+			)}
+			{node?.reference && (
+				<span class="ayat-reference">{node.reference}</span>
+			)}
+		</figcaption>
+	)}
+</figure>
 
 <style>
 	.ayat-quote-box {
 		margin: var(--spacing-8) 0;
-		padding: var(--spacing-6) var(--spacing-7);
-		background: var(--sky-50);
+		padding: var(--spacing-6) var(--spacing-8);
+		background: linear-gradient(180deg, var(--white) 0%, var(--sky-50) 100%);
 		border: 1px solid var(--sky-200);
 		border-left: 4px solid var(--gold-500);
 		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-sm);
 	}
 
 	:global(.dark) .ayat-quote-box {
-		background: rgba(8, 26, 47, 0.7);
+		background: linear-gradient(
+			180deg,
+			rgba(14, 39, 70, 0.72) 0%,
+			rgba(8, 26, 47, 0.82) 100%
+		);
 		border-color: rgba(52, 198, 244, 0.22);
 		border-left-color: var(--gold-500);
+		box-shadow: none;
 	}
 
 	.ayat-arabic {
-		font-family: var(--font-arabic, "Amiri", serif);
-		font-size: 1.65rem;
-		line-height: 2.1;
+		font-family: var(--font-arabic, "Amiri", "Traditional Arabic", serif);
+		font-size: clamp(1.45rem, 2.4vw, 1.8rem);
+		font-weight: 400;
+		line-height: 2.35;
 		color: var(--blue-950);
 		text-align: right;
-		margin: 0 0 var(--spacing-4);
+		margin: 0;
+		font-feature-settings: "liga" 1, "calt" 1;
 	}
 
 	:global(.dark) .ayat-arabic {
 		color: var(--white);
 	}
 
+	.ayat-meta {
+		margin-top: var(--spacing-5);
+		padding-top: var(--spacing-4);
+		border-top: 1px solid var(--sky-100);
+	}
+
+	:global(.dark) .ayat-meta {
+		border-top-color: rgba(52, 198, 244, 0.16);
+	}
+
 	.ayat-translation {
 		font-family: var(--font-serif);
 		font-style: italic;
-		font-size: 1rem;
-		line-height: 1.7;
+		font-size: 0.98rem;
+		line-height: 1.75;
 		color: var(--slate-700);
 		margin: 0 0 var(--spacing-3);
 	}
@@ -57,13 +92,23 @@ const { node } = Astro.props;
 	.ayat-reference {
 		display: inline-block;
 		font-family: var(--font-sans);
-		font-size: 0.78rem;
+		font-size: 0.8rem;
 		font-weight: 700;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.02em;
 		color: var(--text-brand);
 	}
 
 	:global(.dark) .ayat-reference {
 		color: var(--sky-400);
+	}
+
+	@media (max-width: 640px) {
+		.ayat-quote-box {
+			padding: var(--spacing-5);
+		}
+
+		.ayat-arabic {
+			line-height: 2.2;
+		}
 	}
 </style>
