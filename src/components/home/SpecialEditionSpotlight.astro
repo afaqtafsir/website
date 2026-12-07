@@ -144,6 +144,7 @@ function formatIndonesianDate(date: string | null | undefined) {
 				{featuredArticles.map((article) => {
 					const href = `/${article.slug}`;
 					const primaryAuthor = article.authors?.[0];
+					const authorName = primaryAuthor?.name || "Redaksi Afaq Tafsir";
 					const readingMinutes = getReadingTimeFromWordCount(article.wordCount);
 					return (
 						<article class="edition-mini-card">
@@ -176,9 +177,11 @@ function formatIndonesianDate(date: string | null | undefined) {
 								</h3>
 
 								<div class="mini-meta">
-									<span class="mini-author">
-										{primaryAuthor?.name || "Redaksi Afaq Tafsir"}
-									</span>
+									{primaryAuthor?.slug ? (
+											<a href={`/penulis/${primaryAuthor.slug}`} class="mini-author">{authorName}</a>
+										) : (
+											<span class="mini-author">{authorName}</span>
+										)}
 									<span class="meta-sep">•</span>
 									<time>{formatIndonesianDate(article.publishedAt)}</time>
 									<span class="meta-sep">•</span>
@@ -590,6 +593,20 @@ function formatIndonesianDate(date: string | null | undefined) {
 
 	:global(.dark) .mini-author {
 		color: var(--slate-200);
+	}
+
+	a.mini-author {
+		text-decoration: none;
+		transition: color var(--transition-fast);
+	}
+
+	a.mini-author:hover {
+		color: var(--text-brand);
+		text-decoration: underline;
+	}
+
+	:global(.dark) a.mini-author:hover {
+		color: var(--sky-400);
 	}
 
 	.meta-sep {
