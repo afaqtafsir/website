@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -22,6 +23,7 @@ const { values } = parseArgs({
 		chapters: { type: "string", short: "c" },
 		dataset: { type: "string", default: "staging" },
 		"dry-run": { type: "boolean", default: false },
+		ndjson: { type: "boolean", default: false },
 		publish: { type: "boolean", default: false },
 		manifest: { type: "string", short: "m" },
 		dir: { type: "string", short: "d" },
@@ -37,13 +39,15 @@ Options:
   -c, --chapters <ids>       Comma-separated chapter IDs to import (e.g. 03,11)
       --dataset <name>       Target Sanity dataset: staging (default) or production
       --dry-run              Validate Markdown and verify Sanity references without writing
+      --ndjson               Print validated Sanity documents as NDJSON to stdout without writing
       --publish              Write directly to published ID instead of drafts.<id> (default: draft)
   -m, --manifest <path>      Path to manifest.json (default: references/chapters/manifest.json)
   -d, --dir <dir>            Directory containing chapter .md files (default: references/chapters/md)
   -h, --help                 Show this help message
 
-Environment:
-  SANITY_API_WRITE_TOKEN     Required when not using --dry-run (falls back to SANITY_AUTH_TOKEN)`);
+Authentication:
+  By default, uploads via \`sanity datasets import\` using your existing \`sanity login\` session.
+  If SANITY_API_WRITE_TOKEN (or SANITY_AUTH_TOKEN) is set, uses @sanity/client directly.`);
 	process.exit(0);
 }
 
@@ -56,16 +60,10 @@ if (dataset !== "staging" && dataset !== "production") {
 }
 
 const dryRun = Boolean(values["dry-run"]);
+const ndjsonMode = Boolean(values.ndjson);
 const publishDirect = Boolean(values.publish);
 const token =
 	process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_AUTH_TOKEN;
-
-if (!dryRun && !token) {
-	console.error(
-		"Missing SANITY_API_WRITE_TOKEN (or SANITY_AUTH_TOKEN). Re-run with --dry-run to verify without writing, or export a write token.",
-	);
-	process.exit(1);
-}
 
 const manifest = await loadManifest(values.manifest ?? DEFAULT_MANIFEST_PATH);
 const filter = parseChapterFilter(values.chapters);
@@ -233,18 +231,61 @@ if (hasErrors) {
 	process.exit(1);
 }
 
+if (ndjsonMode) {
+	for (const item of docsToWrite) {
+		process.stdout.write(`${JSON.stringify(item.doc)}\n`);
+	}
+	process.exit(0);
+}
+
+const transport = dryRun
+	? "DRY-RUN"
+	: token
+		? "API-TOKEN"
+		: "SANITY-CLI-SESSION";
 console.log(
-	`\nTarget: project=${PROJECT_ID}, dataset=${dataset}, mode=${dryRun ? "DRY-RUN" : publishDirect ? "PUBLISH" : "DRAFT"}`,
+	`\nTarget: project=${PROJECT_ID}, dataset=${dataset}, mode=${publishDirect ? "PUBLISH" : "DRAFT"}, via=${transport}`,
 );
 
-for (const item of docsToWrite) {
-	if (dryRun) {
+if (dryRun) {
+	for (const item of docsToWrite) {
 		console.log(`[DRY-RUN] Would upsert ${item.summary}`);
-	} else {
+	}
+} else if (token) {
+	for (const item of docsToWrite) {
 		await client.createOrReplace(
 			item.doc as { _id: string; _type: string } & Record<string, unknown>,
 		);
 		console.log(`[OK] Upserted ${item.summary}`);
+	}
+} else {
+	const ndjson = `${docsToWrite.map((item) => JSON.stringify(item.doc)).join("\n")}\n`;
+	for (const item of docsToWrite) {
+		console.log(`[IMPORT] ${item.summary}`);
+	}
+	const proc = spawnSync(
+		"bunx",
+		[
+			"--cwd",
+			"studio",
+			"sanity",
+			"datasets",
+			"import",
+			"-d",
+			dataset,
+			"--replace",
+			"-",
+		],
+		{
+			input: ndjson,
+			stdio: ["pipe", "inherit", "inherit"],
+		},
+	);
+	if (proc.status !== 0) {
+		console.error(
+			`\nSanity CLI import failed (exit ${proc.status ?? "unknown"}). If not logged in, run: bunx --cwd studio sanity login`,
+		);
+		process.exit(proc.status ?? 1);
 	}
 }
 

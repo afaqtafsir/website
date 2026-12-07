@@ -26,13 +26,14 @@ bun scripts/import-anthology/validate.ts --chapters 03,11
 # 4. Dry-run import against staging or production (verifies Sanity author/edition/category slugs)
 bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging --dry-run
 
-# 5. Import as idempotent drafts into staging or production
-SANITY_API_WRITE_TOKEN=... bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging
-SANITY_API_WRITE_TOKEN=... bun scripts/import-anthology/import.ts --chapters 03,11 --dataset production
+# 5. Import as idempotent drafts into staging or production (uses existing `sanity login` session)
+bun scripts/import-anthology/import.ts --chapters 03,11 --dataset staging
+bun scripts/import-anthology/import.ts --chapters 03,11 --dataset production
 ```
 
 ## Notes
 
 - Imports default to `drafts.article-aab-ch-<id>` so re-runs update drafts idempotently without publishing live content.
+- Authentication uses your existing Sanity CLI session (`sanity datasets import`) automatically—no static API write token needed. (Set `SANITY_API_WRITE_TOKEN` only if running in headless CI, or pass `--ndjson` to inspect raw NDJSON output.)
 - Footnotes in Sanity are stored as inline `footnote` annotations with no hardcoded numbers, so every standalone article starts at `1` automatically.
 - Use `--publish` only if you intentionally want to write directly to the published document ID instead of a draft.
