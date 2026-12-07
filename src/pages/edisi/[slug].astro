@@ -2,11 +2,8 @@
 import SanityImage from "../../components/sanity/SanityImage.astro";
 import Base from "../../layouts/Base.astro";
 import { sanityClient } from "../../sanity/client";
-import {
-	ALL_EDITIONS_QUERY,
-	ARTICLES_BY_EDITION_QUERY,
-	SITE_SETTINGS_QUERY,
-} from "../../sanity/queries";
+import { ALL_EDITIONS_QUERY } from "../../sanity/queries";
+import { getArticleList, getSiteSettings } from "../../sanity/site-data";
 import type { ALL_EDITIONS_QUERY_RESULT } from "../../sanity/types";
 import { getReadingTimeFromWordCount } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
@@ -34,10 +31,11 @@ if (!edition) {
 	return Astro.rewrite("/404");
 }
 
-const [articles, siteSettings] = await Promise.all([
-	sanityClient.fetch(ARTICLES_BY_EDITION_QUERY, { editionId: edition._id }),
-	sanityClient.fetch(SITE_SETTINGS_QUERY),
+const [allArticles, siteSettings] = await Promise.all([
+	getArticleList(),
+	getSiteSettings(),
 ]);
+const articles = allArticles.filter((article) => article.edition?._id === edition._id);
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
 const totalPlanned = Math.max(

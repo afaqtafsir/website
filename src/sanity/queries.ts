@@ -168,23 +168,11 @@ export const ALL_CATEGORIES_QUERY = defineQuery(/* groq */ `
   }
 `);
 
-export const ARTICLES_BY_CATEGORY_QUERY = defineQuery(/* groq */ `
-  *[_type == "article" && defined(slug.current) && $categoryId in categories[]._ref] | order(publishedAt desc){
-    ${ARTICLE_CARD_FIELDS}
-  }
-`);
-
 export const ALL_TAGS_QUERY = defineQuery(/* groq */ `
   *[_type == "tag" && defined(slug.current)] | order(title asc){
     _id,
     title,
     "slug": slug.current
-  }
-`);
-
-export const ARTICLES_BY_TAG_QUERY = defineQuery(/* groq */ `
-  *[_type == "article" && defined(slug.current) && $tagId in tags[]._ref] | order(publishedAt desc){
-    ${ARTICLE_CARD_FIELDS}
   }
 `);
 
@@ -202,12 +190,6 @@ export const ALL_AUTHORS_QUERY = defineQuery(/* groq */ `
   } | order(articleCount desc, name asc)
 `);
 
-export const ARTICLES_BY_AUTHOR_QUERY = defineQuery(/* groq */ `
-  *[_type == "article" && defined(slug.current) && $authorId in authors[]._ref] | order(publishedAt desc){
-    ${ARTICLE_CARD_FIELDS}
-  }
-`);
-
 export const ALL_EDITIONS_QUERY = defineQuery(/* groq */ `
   *[_type == "edition" && defined(slug.current)] | order(_createdAt desc){
     ${EDITION_FIELDS}
@@ -217,11 +199,5 @@ export const ALL_EDITIONS_QUERY = defineQuery(/* groq */ `
 export const FEATURED_EDITION_QUERY = defineQuery(/* groq */ `
   *[_type == "edition" && defined(slug.current) && isFeaturedOnHome == true] | order(_createdAt desc)[0]{
     ${EDITION_FIELDS}
-  }
-`);
-
-export const ARTICLES_BY_EDITION_QUERY = defineQuery(/* groq */ `
-  *[_type == "article" && defined(slug.current) && edition._ref == $editionId] | order(publishedAt desc){
-    ${ARTICLE_CARD_FIELDS}
   }
 `);

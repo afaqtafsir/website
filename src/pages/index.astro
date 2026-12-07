@@ -7,11 +7,8 @@ import SpecialEditionSpotlight from "../components/home/SpecialEditionSpotlight.
 import VideoShowcase from "../components/home/VideoShowcase.astro";
 import Base from "../layouts/Base.astro";
 import { sanityClient } from "../sanity/client";
-import {
-	ALL_ARTICLES_QUERY,
-	FEATURED_EDITION_QUERY,
-	SITE_SETTINGS_QUERY,
-} from "../sanity/queries";
+import { FEATURED_EDITION_QUERY } from "../sanity/queries";
+import { getArticleList, getSiteSettings } from "../sanity/site-data";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
@@ -20,8 +17,8 @@ import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 /* ── 1. Fetch articles, settings, and featured edition in parallel ── */
 const [allArticles, settings, featuredEdition] = await Promise.all([
-	sanityClient.fetch(ALL_ARTICLES_QUERY),
-	sanityClient.fetch(SITE_SETTINGS_QUERY),
+	getArticleList(),
+	getSiteSettings(),
 	sanityClient.fetch(FEATURED_EDITION_QUERY),
 ]);
 const editionArticles = featuredEdition

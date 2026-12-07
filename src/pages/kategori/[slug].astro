@@ -2,10 +2,8 @@
 import SanityImage from "../../components/sanity/SanityImage.astro";
 import Base from "../../layouts/Base.astro";
 import { sanityClient } from "../../sanity/client";
-import {
-	ALL_CATEGORIES_QUERY,
-	ARTICLES_BY_CATEGORY_QUERY,
-} from "../../sanity/queries";
+import { ALL_CATEGORIES_QUERY } from "../../sanity/queries";
+import { getArticleList } from "../../sanity/site-data";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
@@ -30,9 +28,9 @@ if (!term) {
 	return Astro.rewrite("/404");
 }
 
-const articles = await sanityClient.fetch(ARTICLES_BY_CATEGORY_QUERY, {
-	categoryId: term._id,
-});
+const articles = (await getArticleList()).filter((article) =>
+	article.categories?.some((category) => category?._id === term._id),
+);
 
 function formatIndonesianDate(date: Date | string | null | undefined) {
 	if (!date) return "18 Agustus 2026";

@@ -2,11 +2,8 @@
 import SanityImage from "../../components/sanity/SanityImage.astro";
 import Base from "../../layouts/Base.astro";
 import { sanityClient } from "../../sanity/client";
-import {
-	ALL_AUTHORS_QUERY,
-	ARTICLES_BY_AUTHOR_QUERY,
-	SITE_SETTINGS_QUERY,
-} from "../../sanity/queries";
+import { ALL_AUTHORS_QUERY } from "../../sanity/queries";
+import { getArticleList, getSiteSettings } from "../../sanity/site-data";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
@@ -32,10 +29,13 @@ if (!author) {
 	return Astro.rewrite("/404");
 }
 
-const [articles, siteSettings] = await Promise.all([
-	sanityClient.fetch(ARTICLES_BY_AUTHOR_QUERY, { authorId: author._id }),
-	sanityClient.fetch(SITE_SETTINGS_QUERY),
+const [allArticles, siteSettings] = await Promise.all([
+	getArticleList(),
+	getSiteSettings(),
 ]);
+const articles = allArticles.filter((article) =>
+	article.authors?.some((byline) => byline?._id === author._id),
+);
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
 

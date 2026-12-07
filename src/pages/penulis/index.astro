@@ -2,12 +2,13 @@
 import SanityImage from "../../components/sanity/SanityImage.astro";
 import Base from "../../layouts/Base.astro";
 import { sanityClient } from "../../sanity/client";
-import { ALL_AUTHORS_QUERY, SITE_SETTINGS_QUERY } from "../../sanity/queries";
+import { ALL_AUTHORS_QUERY } from "../../sanity/queries";
+import { getSiteSettings } from "../../sanity/site-data";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
 const [rawAuthors, siteSettings] = await Promise.all([
 	sanityClient.fetch(ALL_AUTHORS_QUERY),
-	sanityClient.fetch(SITE_SETTINGS_QUERY),
+	getSiteSettings(),
 ]);
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);

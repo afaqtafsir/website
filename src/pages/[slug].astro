@@ -5,12 +5,11 @@ import Base from "../layouts/Base.astro";
 import { sanityClient } from "../sanity/client";
 import { urlFor } from "../sanity/image";
 import {
-	ALL_ARTICLES_QUERY,
 	ALL_PAGES_QUERY,
 	ARTICLE_BY_SLUG_QUERY,
 	PAGE_BY_SLUG_QUERY,
-	SITE_SETTINGS_QUERY,
 } from "../sanity/queries";
+import { getArticleList, getSiteSettings } from "../sanity/site-data";
 import type { ALL_ARTICLES_QUERY_RESULT } from "../sanity/types";
 import {
 	formatReadingTime,
@@ -21,7 +20,7 @@ import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 export async function getStaticPaths() {
 	const [articles, pages] = await Promise.all([
-		sanityClient.fetch(ALL_ARTICLES_QUERY),
+		getArticleList(),
 		sanityClient.fetch(ALL_PAGES_QUERY),
 	]);
 
@@ -45,7 +44,7 @@ if (!slug) {
 
 const [article, siteSettings] = await Promise.all([
 	sanityClient.fetch(ARTICLE_BY_SLUG_QUERY, { slug }),
-	sanityClient.fetch(SITE_SETTINGS_QUERY),
+	getSiteSettings(),
 ]);
 
 const page = article
@@ -103,7 +102,7 @@ if (article) {
 		authorBio = primaryAuthor.bio;
 	}
 
-	const allArticles = await sanityClient.fetch(ALL_ARTICLES_QUERY);
+	const allArticles = await getArticleList();
 	const otherArticles = allArticles.filter((a) => a._id !== article._id);
 	if (article.edition?._id) {
 		const sameEdition = otherArticles.filter(

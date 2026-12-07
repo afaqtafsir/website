@@ -5,6 +5,20 @@ export default defineConfig({
 	site: "https://www.afaqtafsir.id",
 	output: "static",
 	adapter: cloudflare(),
+	integrations: [
+		{
+			name: "sanity-build-data",
+			hooks: {
+				"astro:config:setup": ({ command, updateConfig }) => {
+					if (command === "build") {
+						updateConfig({
+							vite: { define: { "import.meta.env.SANITY_BUILD_DATA": true } },
+						});
+					}
+				},
+			},
+		},
+	],
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,

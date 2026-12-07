@@ -1,6 +1,5 @@
 import type { APIRoute } from "astro";
-import { sanityClient } from "../sanity/client";
-import { ALL_ARTICLES_QUERY, SITE_SETTINGS_QUERY } from "../sanity/queries";
+import { getArticleList, getSiteSettings } from "../sanity/site-data";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 export const GET: APIRoute = async ({ site, url }) => {
@@ -9,8 +8,8 @@ export const GET: APIRoute = async ({ site, url }) => {
 		: url?.origin || "https://www.afaqtafsir.id";
 
 	const [settings, articles] = await Promise.all([
-		sanityClient.fetch(SITE_SETTINGS_QUERY),
-		sanityClient.fetch(ALL_ARTICLES_QUERY),
+		getSiteSettings(),
+		getArticleList(),
 	]);
 	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 

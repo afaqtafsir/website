@@ -1,7 +1,6 @@
 ---
 import { Font } from "astro:assets";
-import { sanityClient } from "../sanity/client";
-import { SITE_SETTINGS_QUERY } from "../sanity/queries";
+import { getSiteSettings } from "../sanity/site-data";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
@@ -32,7 +31,7 @@ const {
 	author,
 } = Astro.props;
 
-const settings = await sanityClient.fetch(SITE_SETTINGS_QUERY);
+const settings = await getSiteSettings();
 const { siteTitle, siteTagline, siteSubtagline } =
 	resolveBlogSiteIdentity(settings);
 const fullTitle = title.includes(siteTitle) ? title : `${title} — ${siteTitle}`;
