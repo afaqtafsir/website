@@ -1,0 +1,11 @@
+---
+const { node } = Astro.props;
+const key = node?.markDef?._key || "";
+const noteText = node?.markDef?.text || "";
+---
+
+<span class="pt-footnote-term">
+	<slot /><sup class="pt-footnote-ref">
+		<a href={`#fn-${key}`} id={`fnref-${key}`} title={noteText}>[*]</a>
+	</sup>
+</span>

@@ -1,22 +1,9 @@
 ---
-export const prerender = false;
-
-import { search } from "emdash";
 import Base from "../layouts/Base.astro";
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(false);
-}
-
-const query = Astro.url.searchParams.get("q")?.trim() || "";
-
-const { items: results } = query
-	? await search(query, { collections: ["articles", "pages"], limit: 30 })
-	: { items: [] };
 ---
 
 <Base
-	title={query ? `Pencarian: "${query}"` : "Pencarian Kajian"}
+	title="Pencarian Kajian"
 	description="Pencarian kajian tafsir, ayat, dan artikel pemikiran Qur'ani di Afaq Tafsir."
 	robots="noindex, follow"
 >
@@ -29,7 +16,7 @@ const { items: results } = query
 			<span class="amber-bar"></span>
 		</header>
 
-		<form method="get" action="/search" class="search-form-card">
+		<form id="pagefind-search-form" method="get" action="/search" class="search-form-card">
 			<div class="search-input-wrap">
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
 					<circle cx="11" cy="11" r="8"></circle>
@@ -37,59 +24,122 @@ const { items: results } = query
 				</svg>
 				<input
 					type="search"
+					id="pagefind-search-input"
 					name="q"
-					value={query}
 					placeholder="Ketik topik, judul, atau kata kunci kajian..."
 					class="search-input-field"
+					autocomplete="off"
 					autofocus
 				/>
 			</div>
 			<button type="submit" class="btn-search-submit">Cari Kajian</button>
 		</form>
 
-		{
-			query && (
-				<p class="search-summary">
-					{results.length === 0
-						? `Tidak ditemukan hasil untuk "${query}". Coba kata kunci lainnya.`
-						: `Menemukan ${results.length} kajian untuk "${query}":`}
-				</p>
-			)
-		}
+		<p id="pagefind-summary" class="search-summary" hidden></p>
+		<div id="pagefind-results" class="search-results-list" hidden></div>
 
-		{
-			results.length > 0 && (
-				<div class="search-results-list">
-					{results.map((result) => (
-						<article class="search-result-item">
-							<a
-								href={`/${result.slug ?? result.id}`}
-								class="result-card-link"
-							>
-								<div class="result-badge-row">
-									<span class="result-collection-badge">
-										{result.collection === "pages" ? "HALAMAN" : "ARTIKEL KAJIAN"}
-									</span>
-								</div>
-								<h2 class="result-item-title">
-									{result.title ?? "Untitled"}
-								</h2>
-								{result.snippet && (
-									<p class="result-snippet-text" set:html={result.snippet} />
-								)}
-							</a>
-						</article>
-					))}
-				</div>
-			)
-		}
-
-		{!query && (
-			<div class="search-empty-prompt">
-				<p>💡 Tip: Anda dapat mencari berdasarkan tema seperti <em>"kosmologi"</em>, <em>"gender"</em>, <em>"maqashid"</em>, atau nama ulama seperti <em>"Ibn Asyur"</em>.</p>
-			</div>
-		)}
+		<div id="pagefind-empty" class="search-empty-prompt">
+			<p>💡 Tip: Anda dapat mencari berdasarkan tema seperti <em>"kosmologi"</em>, <em>"gender"</em>, <em>"maqashid"</em>, atau nama ulama seperti <em>"Ibn Asyur"</em>.</p>
+		</div>
 	</section>
+
+	<script is:inline>
+		(function () {
+			var form = document.getElementById("pagefind-search-form");
+			var input = document.getElementById("pagefind-search-input");
+			var summary = document.getElementById("pagefind-summary");
+			var resultsEl = document.getElementById("pagefind-results");
+			var emptyEl = document.getElementById("pagefind-empty");
+			if (!form || !input || !summary || !resultsEl || !emptyEl) return;
+
+			var pagefindPromise = null;
+			function loadPagefind() {
+				if (!pagefindPromise) {
+					pagefindPromise = import("/pagefind/pagefind.js").then(function (pf) {
+						if (pf && typeof pf.init === "function") pf.init();
+						return pf;
+					});
+				}
+				return pagefindPromise;
+			}
+
+			function escapeHtml(str) {
+				return String(str)
+					.replace(/&/g, "&amp;")
+					.replace(/</g, "&lt;")
+					.replace(/>/g, "&gt;")
+					.replace(/"/g, "&quot;");
+			}
+
+			async function runSearch(rawQuery) {
+				var q = (rawQuery || "").trim();
+				if (!q) {
+					summary.hidden = true;
+					resultsEl.hidden = true;
+					resultsEl.innerHTML = "";
+					emptyEl.hidden = false;
+					return;
+				}
+
+				emptyEl.hidden = true;
+				summary.hidden = false;
+				summary.textContent = 'Mencari "' + q + '"...';
+
+				try {
+					var pf = await loadPagefind();
+					var search = await pf.search(q);
+					var items = await Promise.all(
+						search.results.slice(0, 30).map(function (r) { return r.data(); }),
+					);
+
+					if (items.length === 0) {
+						summary.textContent =
+							'Tidak ditemukan hasil untuk "' + q + '". Coba kata kunci lainnya.';
+						resultsEl.hidden = true;
+						resultsEl.innerHTML = "";
+						return;
+					}
+
+					summary.textContent =
+						"Menemukan " + items.length + ' kajian untuk "' + q + '":';
+					resultsEl.innerHTML = items
+						.map(function (item) {
+							var title = escapeHtml((item.meta && item.meta.title) || "Tanpa Judul");
+							var url = escapeHtml(item.url || "/");
+							var excerpt = item.excerpt || "";
+							return (
+								'<article class="search-result-item">' +
+								'<a href="' + url + '" class="result-card-link">' +
+								'<div class="result-badge-row"><span class="result-collection-badge">ARTIKEL KAJIAN</span></div>' +
+								'<h2 class="result-item-title">' + title + "</h2>" +
+								(excerpt ? '<p class="result-snippet-text">' + excerpt + "</p>" : "") +
+								"</a></article>"
+							);
+						})
+						.join("");
+					resultsEl.hidden = false;
+				} catch (err) {
+					summary.textContent =
+						"Indeks pencarian belum tersedia di mode dev. Jalankan bun run build untuk menguji pencarian statis.";
+					resultsEl.hidden = true;
+				}
+			}
+
+			form.addEventListener("submit", function (e) {
+				e.preventDefault();
+				var q = input.value.trim();
+				var nextUrl = q ? "/search?q=" + encodeURIComponent(q) : "/search";
+				window.history.replaceState(null, "", nextUrl);
+				runSearch(q);
+			});
+
+			var initialQuery = new URLSearchParams(window.location.search).get("q") || "";
+			if (initialQuery) {
+				input.value = initialQuery;
+				runSearch(initialQuery);
+			}
+		})();
+	</script>
 </Base>
 
 <style>

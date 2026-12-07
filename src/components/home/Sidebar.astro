@@ -32,7 +32,7 @@ const { popularArticles } = Astro.props;
       <h3 class="widget-title">Artikel Terpopuler</h3>
       <span class="amber-bar"></span>
     </div>
-    <div class="popular-list">
+    <div class="popular-list" id="popular-articles-list">
       {popularArticles.map((item, index) => (
         <ArticleCard
           article={item}
@@ -42,6 +42,46 @@ const { popularArticles } = Astro.props;
       ))}
     </div>
   </div>
+
+  <script is:inline>
+    (function () {
+      var list = document.getElementById("popular-articles-list");
+      if (!list) return;
+      fetch("/api/views/popular")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+          var viewsMap = new Map();
+          data.items.forEach(function (item) {
+            viewsMap.set(item.slug, item.views);
+          });
+          var cards = Array.from(list.querySelectorAll("[data-popular-slug]"));
+          cards.forEach(function (card) {
+            var slug = card.getAttribute("data-popular-slug");
+            var views = viewsMap.get(slug) || 0;
+            card.setAttribute("data-views", String(views));
+            if (views > 0) {
+              var badge = card.querySelector("[data-popular-views]");
+              var sep = card.querySelector("[data-popular-sep]");
+              if (badge) {
+                badge.textContent = "🔥 " + (views >= 1000 ? (views / 1000).toFixed(1) + "k" : views) + " dibaca";
+                badge.hidden = false;
+              }
+              if (sep) sep.hidden = false;
+            }
+          });
+          cards.sort(function (a, b) {
+            return Number(b.getAttribute("data-views") || 0) - Number(a.getAttribute("data-views") || 0);
+          });
+          cards.forEach(function (card, idx) {
+            var rankEl = card.querySelector(".card-popular__rank");
+            if (rankEl) rankEl.textContent = "0" + (idx + 1);
+            list.appendChild(card);
+          });
+        })
+        .catch(function () {});
+    })();
+  </script>
 
   {/* ── Widget 3: Contributor CTA ── */}
   <div class="sidebar-widget widget-contributor-cta">

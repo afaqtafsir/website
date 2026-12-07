@@ -1,10 +1,4 @@
 ---
-import { env } from "cloudflare:workers";
-import {
-	getEmDashCollection,
-	getSiteSettings,
-	getTermsForEntries,
-} from "emdash";
 import FocusThematic from "../components/home/FocusThematic.astro";
 import HeroBento from "../components/home/HeroBento.astro";
 import LatestArticles from "../components/home/LatestArticles.astro";
@@ -12,81 +6,60 @@ import Sidebar from "../components/home/Sidebar.astro";
 import SpecialEditionSpotlight from "../components/home/SpecialEditionSpotlight.astro";
 import VideoShowcase from "../components/home/VideoShowcase.astro";
 import Base from "../layouts/Base.astro";
+import { sanityClient } from "../sanity/client";
+import { ALL_ARTICLES_QUERY, SITE_SETTINGS_QUERY } from "../sanity/queries";
+import { getMufassirSummitEntries } from "../utils/edisi";
 import {
-	computeEditionCacheMaxAge,
-	getMufassirSummitEntries,
-} from "../utils/edisi";
-import { formatReadingTime, getReadingTime } from "../utils/reading-time";
+	formatReadingTime,
+	getReadingTimeFromWordCount,
+} from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 /* ── 1. Fetch articles, settings, and special edition in parallel ── */
 const now = new Date();
-const [{ entries: allArticles, cacheHint }, settings, specialEdition] =
-	await Promise.all([
-		getEmDashCollection("articles", {
-			orderBy: { published_at: "desc" },
-			limit: 24,
-		}),
-		getSiteSettings(),
-		getMufassirSummitEntries(now),
-	]);
+const [allArticles, settings, specialEdition] = await Promise.all([
+	sanityClient.fetch(ALL_ARTICLES_QUERY),
+	sanityClient.fetch(SITE_SETTINGS_QUERY),
+	getMufassirSummitEntries(now),
+]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-	if (specialEdition.upcoming.length > 0) {
-		Astro.cache.set({
-			maxAge: computeEditionCacheMaxAge(specialEdition.upcoming, now),
-			swr: 60,
-			tags: ["edisi-mufassir-summit-2026"],
-		});
-	}
-}
-
-/* ── 2. Batch-fetch categories & enrich every article ─────────── */
-const articleEntryIds = allArticles.map((a) => a.data.id);
-const categoriesByEntry = await getTermsForEntries(
-	"articles",
-	articleEntryIds,
-	"category",
-);
-
-function resolveCategory(articleId: string) {
-	const terms = categoriesByEntry.get(articleId);
-	return terms?.length
-		? terms[0]
-		: { label: "Tafsir Tematik", slug: "tafsir-tematik" };
-}
-
+/* ── 2. Enrich every article with primary category & reading time ── */
 const enriched = allArticles.map((a) => {
-	const minutes = getReadingTime(a.data.content);
+	const minutes = getReadingTimeFromWordCount(a.wordCount);
+	const primaryCat = a.categories?.[0];
 	return {
 		...a,
-		category: resolveCategory(a.data.id),
+		category: primaryCat
+			? { label: primaryCat.title, slug: primaryCat.slug }
+			: { label: "Tafsir Tematik", slug: "tafsir-tematik" },
 		readingTime: formatReadingTime(minutes),
 		readingTimeShort: formatReadingTime(minutes, { short: true }),
 	};
 });
 
 /* ── 3. Hero Bento segmentation ───────────────────────────────── */
-const leadHero = enriched.find((a) => a.data.is_lead_hero) ?? enriched[0];
+const leadHero = enriched.find((a) => a.heroSlot === "lead") ?? enriched[0];
 
 const secondaryHeroes = enriched
-	.filter((a) => a.data.is_secondary_hero && a.id !== leadHero?.id)
+	.filter((a) => a.heroSlot === "secondary" && a._id !== leadHero?._id)
 	.slice(0, 4);
 
-const heroSetIds = new Set([leadHero?.id, ...secondaryHeroes.map((a) => a.id)]);
-const remainingForHeroes = enriched.filter((a) => !heroSetIds.has(a.id));
+const heroSetIds = new Set([
+	leadHero?._id,
+	...secondaryHeroes.map((a) => a._id),
+]);
+const remainingForHeroes = enriched.filter((a) => !heroSetIds.has(a._id));
 while (secondaryHeroes.length < 4 && remainingForHeroes.length > 0) {
 	const next = remainingForHeroes.shift();
 	if (next) {
 		secondaryHeroes.push(next);
-		heroSetIds.add(next.id);
+		heroSetIds.add(next._id);
 	}
 }
 
 /* ── 4. Pattern A – Fokus Tematik ─────────────────────────────── */
-const patternAArticles = enriched.filter((a) => a.data.is_featured);
+const patternAArticles = enriched.filter((a) => a.isFeatured);
 const patternALead = patternAArticles[0] ?? enriched[0] ?? leadHero;
 const patternAMinis = patternAArticles.slice(1, 5);
 
@@ -94,31 +67,8 @@ const patternAMinis = patternAArticles.slice(1, 5);
 const patternBLeads = enriched.slice(0, 2);
 const patternBSubgrid = enriched.slice(2, 6);
 
-/* ── 6. Popular articles (analytics-backed) ───────────────────── */
-const articleViewsMap = new Map<string, number>();
-
-if (env?.DB) {
-	try {
-		const { results } = await env.DB.prepare(
-			"SELECT slug, views FROM article_views WHERE views > 0 ORDER BY views DESC LIMIT 10",
-		).all<{ slug: string; views: number }>();
-		if (results) {
-			for (const r of results) articleViewsMap.set(r.slug, r.views);
-		}
-	} catch (e) {
-		console.warn("[analytics] Failed to fetch article views:", e);
-	}
-}
-
-const popularArticles = [...enriched]
-	.map((a) => ({ ...a, views: articleViewsMap.get(a.id) ?? 0 }))
-	.sort((a, b) => {
-		if (b.views !== a.views) return b.views - a.views;
-		const dA = a.data.publishedAt ? new Date(a.data.publishedAt).getTime() : 0;
-		const dB = b.data.publishedAt ? new Date(b.data.publishedAt).getTime() : 0;
-		return dB - dA;
-	})
-	.slice(0, 5);
+/* ── 6. Popular articles (hydrated live via /api/views/popular) ─ */
+const popularArticles = enriched.slice(0, 5);
 ---
 
 <Base title={siteTitle} description={siteTagline}>

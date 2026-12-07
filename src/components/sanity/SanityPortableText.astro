@@ -1,0 +1,116 @@
+---
+import { PortableText } from "astro-portabletext";
+import AyatQuoteBlock from "./AyatQuoteBlock.astro";
+import FootnoteMark from "./FootnoteMark.astro";
+import LinkMark from "./LinkMark.astro";
+import PortableImageBlock from "./PortableImageBlock.astro";
+import SuperscriptMark from "./SuperscriptMark.astro";
+
+interface Props {
+	value: unknown[] | null | undefined;
+}
+
+const { value } = Astro.props;
+const blocks = Array.isArray(value) ? value : [];
+
+// Collect footnotes in document order for bottom Catatan Kaki section
+const footnotes: Array<{ key: string; text: string }> = [];
+for (const block of blocks) {
+	if (
+		block &&
+		typeof block === "object" &&
+		"markDefs" in block &&
+		Array.isArray((block as { markDefs?: unknown[] }).markDefs)
+	) {
+		for (const def of (block as { markDefs: Array<Record<string, unknown>> })
+			.markDefs) {
+			if (
+				def?._type === "footnote" &&
+				typeof def._key === "string" &&
+				typeof def.text === "string"
+			) {
+				footnotes.push({ key: def._key, text: def.text });
+			}
+		}
+	}
+}
+
+const components = {
+	type: {
+		image: PortableImageBlock,
+		ayatQuote: AyatQuoteBlock,
+	},
+	mark: {
+		link: LinkMark,
+		footnote: FootnoteMark,
+		superscript: SuperscriptMark,
+	},
+};
+---
+
+{
+	blocks.length > 0 && (
+		<div class="sanity-portable-text">
+			<PortableText value={blocks as any} components={components} />
+
+			{footnotes.length > 0 && (
+				<section class="pt-footnotes" aria-label="Catatan Kaki">
+					<h2 class="pt-footnotes-heading">Catatan Kaki</h2>
+					<ol class="pt-footnotes-list">
+						{footnotes.map((fn) => (
+							<li id={`fn-${fn.key}`} class="pt-footnote-item">
+								<span>{fn.text}</span>{" "}
+								<a
+									href={`#fnref-${fn.key}`}
+									class="pt-footnote-back"
+									aria-label="Kembali ke teks"
+								>
+									↩
+								</a>
+							</li>
+						))}
+					</ol>
+				</section>
+			)}
+		</div>
+	)
+}
+
+<style>
+	.pt-footnotes {
+		margin-top: var(--spacing-10);
+		padding-top: var(--spacing-6);
+		border-top: 1px solid var(--sky-200);
+	}
+
+	:global(.dark) .pt-footnotes {
+		border-top-color: rgba(52, 198, 244, 0.2);
+	}
+
+	.pt-footnotes-heading {
+		font-size: 1rem;
+		font-weight: 700;
+		margin: 0 0 var(--spacing-3);
+	}
+
+	.pt-footnotes-list {
+		margin: 0;
+		padding-left: var(--spacing-5);
+		font-size: 0.88rem;
+		line-height: 1.65;
+		color: var(--slate-600);
+	}
+
+	:global(.dark) .pt-footnotes-list {
+		color: var(--slate-300);
+	}
+
+	.pt-footnote-item {
+		margin-bottom: var(--spacing-2);
+	}
+
+	.pt-footnote-back {
+		text-decoration: none;
+		margin-left: 4px;
+	}
+</style>

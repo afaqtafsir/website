@@ -4,22 +4,18 @@
 	"private": true,
 	"type": "module",
 	"packageManager": "bun@1.4.4",
-	"emdash": {
-		"seed": "seed/seed.json"
-	},
 	"scripts": {
 		"dev": "astro dev",
-		"dev:prod": "bun scripts/prod-snapshot.js serve",
-		"sync:prod": "bun scripts/prod-snapshot.js sync",
-		"build": "astro build",
+		"dev:staging": "PUBLIC_SANITY_DATASET=staging astro dev",
+		"build": "astro build && pagefind --site dist/client",
+		"build:staging": "PUBLIC_SANITY_DATASET=staging bun run build",
 		"preview": "astro preview",
-		"deploy": "astro build && wrangler deploy",
+		"preview:staging": "bun run build:staging && astro preview",
+		"deploy": "bun run build && wrangler deploy",
 		"typecheck": "astro check",
 		"cf-typegen": "wrangler types",
-		"db:bookmark": "bun scripts/db-bookmark.js",
-		"d1:reset:remote": "wrangler d1 execute afaqtafsir-website --remote --file=scripts/reset-d1.sql",
-		"seed:r2": "bun scripts/seed-r2.js --local",
-		"seed:r2:remote": "bun scripts/seed-r2.js --remote",
+		"studio:dev": "bun run --cwd studio dev",
+		"studio:typegen": "bun run --cwd studio typegen",
 		"format": "biome format --write",
 		"lint": "biome lint",
 		"lint:write": "biome lint --write",
@@ -28,17 +24,17 @@
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^14.4.9",
-		"@astrojs/react": "^7.1.9",
-		"@emdash-cms/cloudflare": "^1.7.0",
+		"@sanity/client": "^8.18.0",
+		"@sanity/image-url": "^2.2.0",
 		"astro": "^7.4.13",
-		"emdash": "^1.7.0",
-		"react": "19.3.1",
-		"react-dom": "19.3.1"
+		"astro-portabletext": "^1.0.1",
+		"groq": "^6.27.0"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@biomejs/biome": "2.6.8",
 		"@cloudflare/workers-types": "^5.20261123.1",
+		"pagefind": "^1.6.0",
 		"wrangler": "^4.167.0"
 	}
 }

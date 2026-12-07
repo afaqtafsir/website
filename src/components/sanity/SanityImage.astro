@@ -1,0 +1,82 @@
+---
+import type { SanityImageSource } from "@sanity/image-url";
+import { urlFor } from "../../sanity/image";
+
+interface SanityImageObject {
+	asset?: {
+		_id?: string;
+		url?: string | null;
+		metadata?: {
+			lqip?: string | null;
+			dimensions?: {
+				width?: number | null;
+				height?: number | null;
+			} | null;
+		} | null;
+	} | null;
+	alt?: string | null;
+	caption?: string | null;
+	hotspot?: unknown;
+	crop?: unknown;
+}
+
+interface Props {
+	image: SanityImageObject | null | undefined;
+	alt?: string;
+	width?: number;
+	height?: number;
+	class?: string;
+	loading?: "lazy" | "eager";
+	sizes?: string;
+}
+
+const {
+	image,
+	alt,
+	width = 800,
+	height,
+	class: className,
+	loading = "lazy",
+	sizes,
+} = Astro.props;
+
+const hasAsset = Boolean(image?.asset?.url || image?.asset?._id);
+const resolvedAlt = alt ?? image?.alt ?? "";
+
+const buildUrl = (w: number) => {
+	let builder = urlFor(image as SanityImageSource).width(w).quality(80);
+	if (height) {
+		const scaledHeight = Math.round((height / width) * w);
+		builder = builder.height(scaledHeight).fit("crop");
+	}
+	return builder.url();
+};
+
+const src = hasAsset ? buildUrl(width) : "";
+const srcset = hasAsset
+	? [Math.round(width * 0.5), width, Math.round(width * 1.5)]
+			.filter((w) => w >= 200 && w <= 2400)
+			.map((w) => `${buildUrl(w)} ${w}w`)
+			.join(", ")
+	: undefined;
+
+const dims = image?.asset?.metadata?.dimensions;
+const attrWidth = height ? width : dims?.width ?? width;
+const attrHeight = height ?? dims?.height ?? undefined;
+---
+
+{
+	hasAsset && (
+		<img
+			src={src}
+			srcset={srcset}
+			sizes={sizes}
+			alt={resolvedAlt}
+			width={attrWidth}
+			height={attrHeight}
+			class={className}
+			loading={loading}
+			decoding="async"
+		/>
+	)
+}

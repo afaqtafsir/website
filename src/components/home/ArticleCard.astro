@@ -1,6 +1,9 @@
 ---
-import { Image } from "emdash/ui";
-import { getReadingTime, formatReadingTime } from "../../utils/reading-time";
+import SanityImage from "../sanity/SanityImage.astro";
+import {
+	formatReadingTime,
+	getReadingTimeFromWordCount,
+} from "../../utils/reading-time";
 
 interface Props {
 	article: any;
@@ -26,11 +29,15 @@ const {
 	authorFallback = "Redaksi",
 } = Astro.props;
 
-const category = article.category as
-	| { label: string; slug: string }
-	| undefined;
-const byline = article.data.bylines?.[0]?.byline;
-const href = `/${article.id}`;
+const category = article.category ??
+	article.categories?.[0] ?? {
+		title: "Tafsir Tematik",
+		slug: "tafsir-tematik",
+	};
+const categoryLabel = category.label ?? category.title ?? "Tafsir Tematik";
+const primaryAuthor = article.authors?.[0];
+const slug = article.slug;
+const href = `/${slug}`;
 
 function formatDate(date: Date | string | null | undefined): string {
 	if (!date) return "18 Agustus 2026";
@@ -42,36 +49,19 @@ function formatDate(date: Date | string | null | undefined): string {
 	});
 }
 
-const authorLink = byline?.slug ? `/penulis/${byline.slug}` : null;
-const authorName = byline?.displayName || authorFallback;
+const authorLink = primaryAuthor?.slug ? `/penulis/${primaryAuthor.slug}` : null;
+const authorName = primaryAuthor?.name || authorFallback;
 
-// Use precomputed reading times when available (e.g. from index.astro),
-// or compute on-demand only for the requested variant.
+const minutes = getReadingTimeFromWordCount(article.wordCount);
 const readingTime =
 	article.readingTime ??
-	(variant === "lead"
-		? formatReadingTime(getReadingTime(article.data.content))
-		: "");
+	(variant === "lead" ? formatReadingTime(minutes) : "");
 const readingTimeShort =
 	article.readingTimeShort ??
-	(variant !== "lead"
-		? formatReadingTime(getReadingTime(article.data.content), { short: true })
-		: "");
+	(variant !== "lead" ? formatReadingTime(minutes, { short: true }) : "");
 
-function getMediaUrl(image: unknown): string | undefined {
-	if (!image || typeof image !== "object") return undefined;
-	const img = image as Record<string, unknown>;
-	if (typeof img.src === "string" && img.src) return img.src;
-	const meta = img.meta as Record<string, unknown> | undefined;
-	const storageKey =
-		(typeof meta?.storageKey === "string" ? meta.storageKey : undefined) ||
-		(typeof img.id === "string" ? img.id : undefined);
-
-	return storageKey ? `/_emdash/api/media/file/${storageKey}` : undefined;
-}
-
-const thumbUrl = getMediaUrl(article.data.featured_image);
-const thumbAlt = article.data.featured_image?.alt || article.data.title;
+const featuredImage = article.featuredImage;
+const thumbAlt = featuredImage?.alt || article.title;
 ---
 
 {/* ================================================================
@@ -79,10 +69,10 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
     ================================================================ */}
 {variant === "lead" && (
   <article class="card-lead">
-    <a href={href} class="card-lead__img-link" aria-label={article.data.title}>
+    <a href={href} class="card-lead__img-link" aria-label={article.title}>
       <div class="card-lead__img">
-        {article.data.featured_image ? (
-          <Image image={article.data.featured_image} />
+        {featuredImage?.asset ? (
+          <SanityImage image={featuredImage} alt={thumbAlt} width={960} loading={headingTag === "h1" ? "eager" : "lazy"} />
         ) : (
           <div class="card-lead__fallback"><span>AFAQ TAFSIR</span></div>
         )}
@@ -91,20 +81,20 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
     <div class="card-lead__body">
       {showCategory && category && (
         <a href={`/kategori/${category.slug}`} class="badge-category">
-          {category.label}
+          {categoryLabel}
         </a>
       )}
 
       {headingTag === "h1" ? (
-        <h1 class="card-lead__title"><a href={href}>{article.data.title}</a></h1>
+        <h1 class="card-lead__title"><a href={href}>{article.title}</a></h1>
       ) : headingTag === "h2" ? (
-        <h2 class="card-lead__title"><a href={href}>{article.data.title}</a></h2>
+        <h2 class="card-lead__title"><a href={href}>{article.title}</a></h2>
       ) : (
-        <h3 class="card-lead__title"><a href={href}>{article.data.title}</a></h3>
+        <h3 class="card-lead__title"><a href={href}>{article.title}</a></h3>
       )}
 
       {showExcerpt && (
-        <p class="card-lead__excerpt">{article.data.excerpt}</p>
+        <p class="card-lead__excerpt">{article.excerpt}</p>
       )}
 
       <div class="card-meta">
@@ -114,7 +104,7 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
           <span class="meta-author">{authorName}</span>
         )}
         <span class="meta-sep">•</span>
-        <time class="meta-date">{formatDate(article.data.publishedAt)}</time>
+        <time class="meta-date">{formatDate(article.publishedAt)}</time>
         <span class="meta-sep">•</span>
         <span class="meta-reading-time">⏱ {readingTime}</span>
       </div>
@@ -127,15 +117,10 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
     ================================================================ */}
 {variant === "secondary" && (
   <article class="card-secondary">
-    <a href={href} class="card-secondary__thumb-link" aria-label={article.data.title}>
+    <a href={href} class="card-secondary__thumb-link" aria-label={article.title}>
       <div class:list={["card-secondary__thumb", `thumb--${thumbSize}`]}>
-        {thumbUrl ? (
-          <img
-            src={thumbUrl}
-            alt={thumbAlt}
-            loading="lazy"
-            decoding="async"
-          />
+        {featuredImage?.asset ? (
+          <SanityImage image={featuredImage} alt={thumbAlt} width={400} height={225} />
         ) : (
           <div class="card-secondary__fallback"><span>TAFSIR</span></div>
         )}
@@ -144,14 +129,14 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
     <div class="card-secondary__body">
       {showCategory && category && (
         <a href={`/kategori/${category.slug}`} class="badge-category-mini">
-          {category.label}
+          {categoryLabel}
         </a>
       )}
 
       {headingTag === "h2" ? (
-        <h2 class="card-secondary__title"><a href={href}>{article.data.title}</a></h2>
+        <h2 class="card-secondary__title"><a href={href}>{article.title}</a></h2>
       ) : (
-        <h4 class="card-secondary__title"><a href={href}>{article.data.title}</a></h4>
+        <h4 class="card-secondary__title"><a href={href}>{article.title}</a></h4>
       )}
 
       <div class="card-meta-mini">
@@ -174,13 +159,8 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
   <article class="card-compact">
     <a href={href} class="card-compact__thumb-link">
       <div class="card-compact__thumb">
-        {thumbUrl ? (
-          <img
-            src={thumbUrl}
-            alt={thumbAlt}
-            loading="lazy"
-            decoding="async"
-          />
+        {featuredImage?.asset ? (
+          <SanityImage image={featuredImage} alt={thumbAlt} width={280} height={180} />
         ) : (
           <div class="card-compact__fallback">📖</div>
         )}
@@ -188,10 +168,10 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
     </a>
     <div class="card-compact__body">
       <h4 class="card-compact__title">
-        <a href={href}>{article.data.title}</a>
+        <a href={href}>{article.title}</a>
       </h4>
       <div class="card-meta-mini">
-        <time>{formatDate(article.data.publishedAt)}</time>
+        <time>{formatDate(article.publishedAt)}</time>
         <span class="meta-sep">•</span>
         <span>{readingTimeShort}</span>
       </div>
@@ -203,21 +183,15 @@ const thumbAlt = article.data.featured_image?.alt || article.data.title;
     VARIANT: POPULAR  –  ranked sidebar item
     ================================================================ */}
 {variant === "popular" && (
-  <article class="card-popular">
+  <article class="card-popular" data-popular-slug={slug}>
     <span class="card-popular__rank">0{rank}</span>
     <div class="card-popular__body">
       <h4 class="card-popular__title">
-        <a href={href}>{article.data.title}</a>
+        <a href={href}>{article.title}</a>
       </h4>
       <div class="card-meta-mini">
-        {article.views > 0 && (
-          <>
-            <span class="popular-reads-metric">
-              🔥 {article.views >= 1000 ? `${(article.views / 1000).toFixed(1)}k` : article.views} dibaca
-            </span>
-            <span class="meta-sep">•</span>
-          </>
-        )}
+        <span class="popular-reads-metric" data-popular-views hidden></span>
+        <span class="meta-sep" data-popular-sep hidden>•</span>
         <span>{readingTimeShort}</span>
       </div>
     </div>

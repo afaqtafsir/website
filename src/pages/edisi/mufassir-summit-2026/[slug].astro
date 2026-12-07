@@ -1,8 +1,9 @@
 ---
 import { getEntry, render } from "astro:content";
-import { getSiteSettings } from "emdash";
 import { MUFASSIR_SUMMIT_2026_META } from "../../../content/edisi/mufassir-summit-2026/meta";
 import Base from "../../../layouts/Base.astro";
+import { sanityClient } from "../../../sanity/client";
+import { SITE_SETTINGS_QUERY } from "../../../sanity/queries";
 import {
 	computeEditionCacheMaxAge,
 	formatIndonesianDate,
@@ -10,6 +11,8 @@ import {
 	isEntryPublished,
 } from "../../../utils/edisi";
 import { resolveBlogSiteIdentity } from "../../../utils/site-identity";
+
+export const prerender = false;
 
 const slug = Astro.params.slug;
 if (!slug) {
@@ -26,7 +29,7 @@ if (!entry || !isEntryPublished(entry.data.publishedAt, now)) {
 const [{ Content }, { published, upcoming }, siteSettings] = await Promise.all([
 	render(entry),
 	getMufassirSummitEntries(now),
-	getSiteSettings(),
+	sanityClient.fetch(SITE_SETTINGS_QUERY),
 ]);
 
 if (Astro.cache?.enabled) {

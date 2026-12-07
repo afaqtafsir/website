@@ -1,70 +1,63 @@
 ---
-import {
-	getEmDashEntry,
-	getEmDashCollection,
-	getTermsForEntries,
-	getSeoMeta,
-	decodeSlug,
-	getSiteSettings,
-} from "emdash";
-import { Image, PortableText } from "emdash/ui";
+import SanityImage from "../components/sanity/SanityImage.astro";
+import SanityPortableText from "../components/sanity/SanityPortableText.astro";
 import Base from "../layouts/Base.astro";
+import { sanityClient } from "../sanity/client";
+import { urlFor } from "../sanity/image";
+import {
+	ALL_ARTICLES_QUERY,
+	ALL_PAGES_QUERY,
+	ARTICLE_BY_SLUG_QUERY,
+	PAGE_BY_SLUG_QUERY,
+	SITE_SETTINGS_QUERY,
+} from "../sanity/queries";
+import type { ALL_ARTICLES_QUERY_RESULT } from "../sanity/types";
+import {
+	formatReadingTime,
+	getReadingTime,
+	getReadingTimeFromWordCount,
+} from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
-import { getReadingTime, formatReadingTime } from "../utils/reading-time";
 
-const slug = decodeSlug(Astro.params.slug);
+export async function getStaticPaths() {
+	const [articles, pages] = await Promise.all([
+		sanityClient.fetch(ALL_ARTICLES_QUERY),
+		sanityClient.fetch(ALL_PAGES_QUERY),
+	]);
 
+	const articlePaths = articles.map((a) => ({
+		params: { slug: a.slug },
+		props: { kind: "article" as const },
+	}));
+
+	const pagePaths = pages.map((p) => ({
+		params: { slug: p.slug },
+		props: { kind: "page" as const },
+	}));
+
+	return [...articlePaths, ...pagePaths];
+}
+
+const slug = Astro.params.slug;
 if (!slug) {
 	return Astro.rewrite("/404");
 }
 
-// 1. First, check "articles" collection
-const { entry: article, cacheHint: articleCacheHint } = await getEmDashEntry(
-	"articles",
-	slug,
-);
+const [article, siteSettings] = await Promise.all([
+	sanityClient.fetch(ARTICLE_BY_SLUG_QUERY, { slug }),
+	sanityClient.fetch(SITE_SETTINGS_QUERY),
+]);
 
-// 2. If not an article, check "pages" collection
-let page: any = null;
-let pageCacheHint: any = null;
-if (!article) {
-	const pageRes = await getEmDashEntry("pages", slug);
-	page = pageRes.entry;
-	pageCacheHint = pageRes.cacheHint;
-}
+const page = article
+	? null
+	: await sanityClient.fetch(PAGE_BY_SLUG_QUERY, { slug });
 
-// 3. If neither found, rewrite to 404
 if (!article && !page) {
 	return Astro.rewrite("/404");
 }
 
-const activeCacheHint = article ? articleCacheHint : pageCacheHint;
-if (Astro.cache?.enabled && activeCacheHint) {
-	Astro.cache.set(activeCacheHint);
-}
+const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
 
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
-
-// Helper for image URLs
-function getImageUrl(img: unknown): string | undefined {
-	if (!img || typeof img !== "object") return undefined;
-	const image = img as Record<string, unknown>;
-	if (typeof image.src === "string" && image.src) {
-		return image.src.startsWith("http")
-			? image.src
-			: `${Astro.url.origin}${image.src}`;
-	}
-	const meta = image.meta as Record<string, unknown> | undefined;
-	const storageKey =
-		(typeof meta?.storageKey === "string" ? meta.storageKey : undefined) ||
-		(typeof image.id === "string" ? image.id : undefined);
-	if (storageKey) {
-		return `${Astro.url.origin}/_emdash/api/media/file/${storageKey}`;
-	}
-	return undefined;
-}
-
-// Indonesian Date Formatting
 function formatIndonesianDate(date: Date | string | null | undefined) {
 	if (!date) return "18 Agustus 2026";
 	const d = typeof date === "string" ? new Date(date) : date;
@@ -75,118 +68,116 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 	});
 }
 
-// --- Article Data Preparation ---
-let seo: any = null;
-let featuredImageUrl: string | undefined = undefined;
-let categories: Array<{ label: string; slug: string }> = [];
-let primaryCategory = { label: "Tafsir Tematik", slug: "tafsir-tematik" };
-let tags: Array<{ label: string; slug: string }> = [];
-let authorByline: any = null;
-let authorName = "Mochamad Refian Prasetyo, S.Ag.";
-let authorRole = "Peneliti Tafsir & Hermeneutika Al-Qur'an";
+let featuredImageUrl: string | undefined;
+let categories: Array<{ title: string; slug: string }> = [];
+let primaryCategory = { title: "Tafsir Tematik", slug: "tafsir-tematik" };
+let tags: Array<{ title: string; slug: string }> = [];
+let primaryAuthor:
+	| NonNullable<NonNullable<typeof article>["authors"]>[number]
+	| undefined;
+let authorName = "Redaksi Afaq Tafsir";
 let authorAffiliation = "Pendidikan Kader Ulama Masjid Istiqlal (PKUMI)";
 let authorBio =
-	"Peneliti studi Al-Qur'an dan hermeneutika kontemporer. Menaruh minat mendalam pada studi gender, manuskrip tafsir Melayu-Nusantara, dan epistemologi maqashid.";
-let relatedArticles: any[] = [];
-let relatedCategories = new Map();
+	"Peneliti studi Al-Qur'an dan hermeneutika kontemporer di Afaq Tafsir.";
+let relatedArticles: ALL_ARTICLES_QUERY_RESULT = [];
 
 if (article) {
-	featuredImageUrl = getImageUrl(article.data.featured_image);
-	seo = getSeoMeta(article, {
-		siteTitle,
-		siteUrl: Astro.site?.origin || "https://www.afaqtafsir.id",
-		path: `/${slug}`,
-		defaultOgImage: featuredImageUrl,
-	});
-
-	categories = article.data.terms?.category ?? [];
-	primaryCategory = categories[0] || {
-		label: "Tafsir Tematik",
-		slug: "tafsir-tematik",
-	};
-	tags = article.data.terms?.tag ?? [];
-
-	authorByline = article.data.bylines?.[0]?.byline;
-	authorName = authorByline?.displayName || "Mochamad Refian Prasetyo, S.Ag.";
-	if (authorByline?.bio) {
-		authorBio = authorByline.bio;
+	if (article.featuredImage?.asset) {
+		featuredImageUrl = urlFor(article.featuredImage)
+			.width(1200)
+			.height(630)
+			.fit("crop")
+			.url();
 	}
 
-	const { entries: relatedEntries } = await getEmDashCollection("articles", {
-		orderBy: { published_at: "desc" },
-		limit: 4,
-	});
-	relatedArticles = relatedEntries
-		.filter((a) => a.id !== article.id)
+	categories = (article.categories ?? []).filter((c) => Boolean(c?.slug));
+	primaryCategory = categories[0] ?? primaryCategory;
+	tags = (article.tags ?? []).filter((t) => Boolean(t?.slug));
+
+	primaryAuthor = article.authors?.[0];
+	authorName = primaryAuthor?.name || authorName;
+	if (primaryAuthor?.affiliation) {
+		authorAffiliation = primaryAuthor.affiliation;
+	}
+	if (primaryAuthor?.bio) {
+		authorBio = primaryAuthor.bio;
+	}
+
+	const allArticles = await sanityClient.fetch(ALL_ARTICLES_QUERY);
+	relatedArticles = allArticles
+		.filter((a) => a._id !== article._id)
 		.slice(0, 3);
-	const relatedIds = relatedArticles.map((a) => a.data.id);
-	relatedCategories = await getTermsForEntries(
-		"articles",
-		relatedIds,
-		"category",
-	);
 }
 ---
 
 {article ? (
 	<Base
-		title={seo.title}
-		pageTitle={article.data.title}
-		description={seo.description || article.data.excerpt}
+		title={`${article.title} — ${siteTitle}`}
+		pageTitle={article.title}
+		description={article.excerpt}
 		image={featuredImageUrl}
-		canonical={seo.canonical}
 		type="article"
-		publishedTime={article.data.publishedAt ? new Date(article.data.publishedAt).toISOString() : null}
-		modifiedTime={article.data.updatedAt?.toISOString() || null}
+		publishedTime={article.publishedAt ? new Date(article.publishedAt).toISOString() : null}
+		modifiedTime={article._updatedAt || null}
 		author={authorName}
-		content={{ collection: "articles", id: article.data.id, slug }}
 	>
-		<article class="article-page-container">
+		<article class="article-page-container" data-pagefind-body>
 			
 			{/* 1. ARTICLE HEADER & BREADCRUMB */}
 			<header class="article-header">
-				<nav class="article-breadcrumb" aria-label="Breadcrumb">
+				<nav class="article-breadcrumb" aria-label="Breadcrumb" data-pagefind-ignore>
 					<a href="/">Beranda</a>
 					<span class="bc-sep">›</span>
-					<a href={`/kategori/${primaryCategory.slug}`}>{primaryCategory.label.toUpperCase()}</a>
+					<a href={`/kategori/${primaryCategory.slug}`}>{primaryCategory.title.toUpperCase()}</a>
 					<span class="bc-sep">›</span>
-					<span class="bc-current">{article.data.title}</span>
+					<span class="bc-current">{article.title}</span>
 				</nav>
 
-				<div class="header-badge-row">
+				<div class="header-badge-row" data-pagefind-ignore>
 					<a href={`/kategori/${primaryCategory.slug}`} class="badge-category">
-						{primaryCategory.label}
+						{primaryCategory.title}
 					</a>
 				</div>
 
-				<h1 class="article-headline">{article.data.title}</h1>
+				<h1 class="article-headline">{article.title}</h1>
 				
-				{article.data.subheadline && (
-					<p class="article-subheadline">{article.data.subheadline}</p>
+				{article.subheadline && (
+					<p class="article-subheadline">{article.subheadline}</p>
 				)}
 
 				<div class="article-byline-bar">
 					<div class="byline-left">
 						<span class="byline-written">Ditulis oleh</span>
-						<a href={`/penulis/${authorByline?.slug}`} class="byline-name">
-							{authorName}
-						</a>
+						{primaryAuthor?.slug ? (
+							<a href={`/penulis/${primaryAuthor.slug}`} class="byline-name">
+								{authorName}
+							</a>
+						) : (
+							<span class="byline-name">{authorName}</span>
+						)}
 					</div>
 					<span class="byline-dot">•</span>
-					<time class="byline-date">{formatIndonesianDate(article.data.publishedAt)}</time>
+					<time class="byline-date">{formatIndonesianDate(article.publishedAt)}</time>
 					<span class="byline-dot">•</span>
-					<span class="byline-read-time">⏱ {formatReadingTime(getReadingTime(article.data.content))}</span>
+					<span class="byline-read-time">⏱ {formatReadingTime(getReadingTime(article.body))}</span>
 				</div>
 			</header>
 
 			{/* 2. FEATURED IMAGE BANNER */}
-			{article.data.featured_image && (
+			{article.featuredImage?.asset && (
 				<figure class="article-featured-banner">
 					<div class="banner-image-wrapper">
-						<Image image={article.data.featured_image} />
+						<SanityImage
+							image={article.featuredImage}
+							alt={article.featuredImage.alt || article.title}
+							width={1200}
+							loading="eager"
+						/>
 					</div>
-					{article.data.featured_image.alt && (
-						<figcaption class="banner-caption">{article.data.featured_image.alt}</figcaption>
+					{(article.featuredImage.caption || article.featuredImage.alt) && (
+						<figcaption class="banner-caption">
+							{article.featuredImage.caption || article.featuredImage.alt}
+						</figcaption>
 					)}
 				</figure>
 			)}
@@ -195,28 +186,28 @@ if (article) {
 			<div class="article-body-wrapper">
 				<div class="article-prose">
 					{/* Lead Excerpt */}
-					{article.data.excerpt && (
+					{article.excerpt && (
 						<p class="article-lead-paragraph">
-							{article.data.excerpt}
+							{article.excerpt}
 						</p>
 					)}
 
 					{/* Rich Body Content (Portable Text) */}
-					{article.data.content && (
+					{article.body && (
 						<div class="portable-text-container">
-							<PortableText value={article.data.content} />
+							<SanityPortableText value={article.body} />
 						</div>
 					)}
 				</div>
 
 				{/* TAGS ROW */}
 				{tags.length > 0 && (
-					<div class="article-tags-section">
+					<div class="article-tags-section" data-pagefind-ignore>
 						<span class="tags-label">Topik Terkait:</span>
 						<div class="tags-list">
 							{tags.map((tag) => (
 								<a href={`/tag/${tag.slug}`} class="tag-chip">
-									#{tag.label}
+									#{tag.title}
 								</a>
 							))}
 						</div>
@@ -224,15 +215,16 @@ if (article) {
 				)}
 
 				{/* 4. AUTHOR PROFILE CARD */}
-				<section class="author-profile-card" aria-label="Profil Penulis">
+				<section class="author-profile-card" aria-label="Profil Penulis" data-pagefind-ignore>
 					<div class="author-avatar-col">
 						<div class="author-avatar-img">
-							{authorByline?.avatarStorageKey || authorByline?.avatarMediaId ? (
-								<img
-									src={`/_emdash/api/media/file/${authorByline.avatarStorageKey || authorByline.avatarMediaId}`}
+							{primaryAuthor?.avatar?.asset ? (
+								<SanityImage
+									image={primaryAuthor.avatar}
 									alt={authorName}
+									width={160}
+									height={160}
 									class="author-avatar-photo"
-									loading="lazy"
 								/>
 							) : (
 								<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0e2746" stroke-width="1.5">
@@ -245,61 +237,34 @@ if (article) {
 					<div class="author-bio-col">
 						<span class="author-card-label">PROFIL PENULIS</span>
 						<h3 class="author-card-name">{authorName}</h3>
-						<p class="author-card-affiliation">{authorRole} • {authorAffiliation}</p>
+						<p class="author-card-affiliation">{authorAffiliation}</p>
 						<p class="author-card-bio">{authorBio}</p>
-						<a href={authorByline?.slug ? `/penulis/${authorByline.slug}` : "/"} class="author-archive-link">
+						<a href={primaryAuthor?.slug ? `/penulis/${primaryAuthor.slug}` : "/penulis"} class="author-archive-link">
 							<span>Lihat Profil Lengkap & Arsip Kajian →</span>
 						</a>
 					</div>
 				</section>
 
-				{/* 5. MODERATED DISCUSSION BOX */}
-				<section class="discussion-box-section" aria-label="Ruang Diskusi Ilmiah">
-					<div class="discussion-header">
-						<div class="discussion-title-row">
-							<h3 class="discussion-title">Ruang Diskusi Ilmiah</h3>
-						</div>
-						<p class="discussion-desc">
-							Sampaikan tanggapan, elaborasi metodologis, atau kritik ilmiah secara santun dan bertanggung jawab.
-						</p>
-					</div>
-					<div class="discussion-card">
-						<textarea
-							placeholder="Tuliskan pandangan atau tanggapan ilmiah Anda atas kajian ini..."
-							rows="4"
-							class="discussion-textarea"
-						></textarea>
-						<div class="discussion-actions">
-							<span class="discussion-guideline-note">
-								*Diskusi dikurasi oleh Dewan Redaksi Afaq Tafsir sesuai Kode Etik Publikasi.
-							</span>
-							<button type="button" class="btn-submit-discussion" onclick="alert('Terima kasih. Tanggapan Anda telah diterima dan akan ditinjau oleh Dewan Redaksi.')">
-								Kirim Tanggapan
-							</button>
-						</div>
-					</div>
-				</section>
-
-				{/* 6. KAJIAN TERKAIT (3-CARD GRID) */}
+				{/* 5. KAJIAN TERKAIT (3-CARD GRID) */}
 				{relatedArticles.length > 0 && (
-					<section class="related-articles-section" aria-label="Kajian Terkait">
+					<section class="related-articles-section" aria-label="Kajian Terkait" data-pagefind-ignore>
 						<div class="section-header">
 							<h3 class="section-title">Kajian Terkait</h3>
 							<span class="amber-bar"></span>
 						</div>
 						<div class="related-grid">
 							{relatedArticles.map((rel) => {
-								const relCat = relatedCategories.get(rel.data.id)?.[0] || { label: "Tafsir Tematik", slug: "tafsir-tematik" };
+								const relCat = rel.categories?.[0] || { title: "Tafsir Tematik", slug: "tafsir-tematik" };
 								return (
 									<article class="related-card">
-										<a href={`/${rel.id}`} class="related-img-link">
+										<a href={`/${rel.slug}`} class="related-img-link">
 											<div class="related-img">
-												{getImageUrl(rel.data.featured_image) ? (
-													<img
-														src={getImageUrl(rel.data.featured_image)}
-														alt={rel.data.featured_image?.alt || rel.data.title}
-														loading="lazy"
-														decoding="async"
+												{rel.featuredImage?.asset ? (
+													<SanityImage
+														image={rel.featuredImage}
+														alt={rel.featuredImage.alt || rel.title}
+														width={480}
+														height={270}
 													/>
 												) : (
 													<div class="related-fallback">AFAQ TAFSIR</div>
@@ -308,15 +273,15 @@ if (article) {
 										</a>
 										<div class="related-body">
 											<a href={`/kategori/${relCat.slug}`} class="badge-category-mini">
-												{relCat.label}
+												{relCat.title}
 											</a>
 											<h4 class="related-title">
-												<a href={`/${rel.id}`}>{rel.data.title}</a>
+												<a href={`/${rel.slug}`}>{rel.title}</a>
 											</h4>
 											<div class="card-meta">
-												<time class="related-date">{formatIndonesianDate(rel.data.publishedAt)}</time>
+												<time class="related-date">{formatIndonesianDate(rel.publishedAt)}</time>
 												<span class="meta-sep">•</span>
-												<span class="related-time">{formatReadingTime(getReadingTime(rel.data.content), { short: true })}</span>
+												<span class="related-time">{formatReadingTime(getReadingTimeFromWordCount(rel.wordCount), { short: true })}</span>
 											</div>
 										</div>
 									</article>
@@ -327,7 +292,7 @@ if (article) {
 				)}
 
 				{/* Per-Page View Analytics Beacon */}
-				<script is:inline define:vars={{ articleSlug: article.id }}>
+				<script is:inline define:vars={{ articleSlug: article.slug }}>
 					if (navigator.sendBeacon) {
 						navigator.sendBeacon(`/api/views/${articleSlug}`);
 					} else {
@@ -339,19 +304,18 @@ if (article) {
 	</Base>
 ) : page ? (
 	<Base
-		title={page.data.title}
-		pageTitle={page.data.title}
-		content={{ collection: "pages", id: page.data.id, slug }}
+		title={page.title}
+		pageTitle={page.title}
 	>
-		<div class="static-page-container">
+		<div class="static-page-container" data-pagefind-body>
 			<header class="static-page-header">
-				<h1 class="static-page-title" {...page.edit.title}>{page.data.title}</h1>
+				<h1 class="static-page-title">{page.title}</h1>
 				<span class="amber-bar"></span>
 			</header>
 
-			<div class="static-page-body" {...page.edit.content}>
+			<div class="static-page-body">
 				<div class="portable-text-container page-prose">
-					<PortableText value={page.data.content} />
+					<SanityPortableText value={page.body} />
 				</div>
 			</div>
 		</div>
@@ -837,7 +801,7 @@ if (article) {
 		overflow: hidden;
 	}
 
-	.author-avatar-photo {
+	.author-avatar-img :global(.author-avatar-photo) {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
@@ -894,96 +858,7 @@ if (article) {
 	}
 
 	/* ==========================================================================
-	   5. MODERATED DISCUSSION BOX
-	   ========================================================================== */
-	.discussion-box-section {
-		margin: var(--spacing-12) 0;
-		background: #fbfdff;
-		border: 1px solid var(--sky-200);
-		border-radius: var(--radius-lg);
-		padding: var(--spacing-6);
-	}
-
-	:global(.dark) .discussion-box-section {
-		background: rgba(8, 26, 47, 0.4);
-		border-color: rgba(52, 198, 244, 0.2);
-	}
-
-	.discussion-title-row {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin-bottom: var(--spacing-2);
-	}
-
-	.discussion-title {
-		font-size: 1.2rem;
-		color: var(--blue-950);
-		margin: 0;
-	}
-
-	:global(.dark) .discussion-title {
-		color: var(--white);
-	}
-
-	.discussion-desc {
-		font-size: 0.85rem;
-		color: var(--slate-600);
-		margin-bottom: var(--spacing-4);
-	}
-
-	.discussion-textarea {
-		width: 100%;
-		padding: var(--spacing-3);
-		border: 1px solid var(--sky-200);
-		border-radius: var(--radius-md);
-		font-family: var(--font-sans);
-		font-size: 0.9rem;
-		color: var(--slate-800);
-		background: var(--white);
-		margin-bottom: var(--spacing-3);
-		resize: vertical;
-	}
-
-	:global(.dark) .discussion-textarea {
-		background: var(--blue-950);
-		border-color: rgba(52, 198, 244, 0.3);
-		color: var(--white);
-	}
-
-	.discussion-actions {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: var(--spacing-3);
-	}
-
-	.discussion-guideline-note {
-		font-size: 0.75rem;
-		color: var(--slate-500);
-		font-style: italic;
-	}
-
-	.btn-submit-discussion {
-		padding: 8px 18px;
-		background: var(--blue-900);
-		color: var(--white);
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		font-weight: 700;
-		border: none;
-		border-radius: var(--radius-full);
-		cursor: pointer;
-		transition: background var(--transition-fast);
-	}
-
-	.btn-submit-discussion:hover {
-		background: var(--blue-800);
-	}
-
-	/* ==========================================================================
-	   6. KAJIAN TERKAIT (3-CARD GRID)
+	   5. KAJIAN TERKAIT (3-CARD GRID)
 	   ========================================================================== */
 	.related-articles-section {
 		margin-top: var(--spacing-16);

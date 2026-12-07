@@ -1,0 +1,19 @@
+import { ayatQuote } from "./blocks/ayat-quote";
+import { portableText } from "./blocks/portable-text";
+import { article } from "./documents/article";
+import { author } from "./documents/author";
+import { category } from "./documents/category";
+import { page } from "./documents/page";
+import { siteSettings } from "./documents/site-settings";
+import { tag } from "./documents/tag";
+
+export const schemaTypes = [
+	article,
+	page,
+	author,
+	category,
+	tag,
+	siteSettings,
+	portableText,
+	ayatQuote,
+];

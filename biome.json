@@ -6,7 +6,13 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!!**/dist", "!!*.d.ts", "!skills-lock.json"]
+		"includes": [
+			"**",
+			"!!**/dist",
+			"!!*.d.ts",
+			"!skills-lock.json",
+			"!src/sanity/types.ts"
+		]
 	},
 	"formatter": {
 		"enabled": true,

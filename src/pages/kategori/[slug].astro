@@ -1,30 +1,38 @@
 ---
-import {
-	getTerm,
-	getEmDashCollection,
-	getTermsForEntries,
-	decodeSlug,
-} from "emdash";
-import { Image } from "emdash/ui";
+import SanityImage from "../../components/sanity/SanityImage.astro";
 import Base from "../../layouts/Base.astro";
-import { getReadingTime, formatReadingTime } from "../../utils/reading-time";
+import { sanityClient } from "../../sanity/client";
+import {
+	ALL_CATEGORIES_QUERY,
+	ARTICLES_BY_CATEGORY_QUERY,
+} from "../../sanity/queries";
+import {
+	formatReadingTime,
+	getReadingTimeFromWordCount,
+} from "../../utils/reading-time";
 
-const slug = decodeSlug(Astro.params.slug);
-const term = slug ? await getTerm("category", slug) : null;
+export async function getStaticPaths() {
+	const categories = await sanityClient.fetch(ALL_CATEGORIES_QUERY);
+	return categories.map((cat) => ({
+		params: { slug: cat.slug },
+		props: { category: cat },
+	}));
+}
+
+const slug = Astro.params.slug;
+const categories = Astro.props.category
+	? [Astro.props.category]
+	: await sanityClient.fetch(ALL_CATEGORIES_QUERY);
+const term =
+	Astro.props.category ?? categories.find((c) => c.slug === slug) ?? null;
 
 if (!term) {
 	return Astro.rewrite("/404");
 }
 
-const { entries: articles, cacheHint } = await getEmDashCollection("articles", {
-	where: { category: term.slug },
-	orderBy: { published_at: "desc" },
+const articles = await sanityClient.fetch(ARTICLES_BY_CATEGORY_QUERY, {
+	categoryId: term._id,
 });
-
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-
-const tagIds = articles.map((p) => p.data.id);
-const tagsByEntry = await getTermsForEntries("articles", tagIds, "tag");
 
 function formatIndonesianDate(date: Date | string | null | undefined) {
 	if (!date) return "18 Agustus 2026";
@@ -37,10 +45,10 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 }
 ---
 
-<Base title={`Kajian Kategori: ${term.label}`} description={`Kumpulan artikel dan kajian tafsir dalam kategori ${term.label} di Afaq Tafsir.`}>
+<Base title={`Kajian Kategori: ${term.title}`} description={`Kumpulan artikel dan kajian tafsir dalam kategori ${term.title} di Afaq Tafsir.`}>
 	<section class="archive-section">
 		<header class="archive-header">
-			<h1 class="archive-title">{term.label}</h1>
+			<h1 class="archive-title">{term.title}</h1>
 			<p class="archive-count">
 				Menampilkan {articles.length} kajian ilmiah
 			</p>
@@ -53,16 +61,21 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 			) : (
 				<div class="archive-grid">
 					{articles.map((article) => {
-						const tags = tagsByEntry.get(article.data.id) ?? [];
-						const authorByline = article.data.bylines?.[0]?.byline;
-						const authorName = authorByline?.displayName || "Redaksi";
-						const authorSlug = authorByline?.slug;
+						const tags = article.tags ?? [];
+						const primaryAuthor = article.authors?.[0];
+						const authorName = primaryAuthor?.name || "Redaksi";
+						const authorSlug = primaryAuthor?.slug;
 						return (
 							<article class="archive-card">
-								<a href={`/${article.id}`} class="card-img-link">
+								<a href={`/${article.slug}`} class="card-img-link">
 									<div class="card-img-wrapper">
-										{article.data.featured_image ? (
-											<Image image={article.data.featured_image} />
+										{article.featuredImage?.asset ? (
+											<SanityImage
+												image={article.featuredImage}
+												alt={article.featuredImage.alt || article.title}
+												width={640}
+												height={360}
+											/>
 										) : (
 											<div class="card-fallback">AFAQ TAFSIR</div>
 										)}
@@ -71,13 +84,13 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 								<div class="card-body">
 									<div class="card-tags-row">
 										{tags.slice(0, 2).map((t) => (
-											<span class="tag-mini">#{t.label}</span>
+											<span class="tag-mini">#{t.title}</span>
 										))}
 									</div>
 									<h2 class="card-title">
-										<a href={`/${article.id}`}>{article.data.title}</a>
+										<a href={`/${article.slug}`}>{article.title}</a>
 									</h2>
-									<p class="card-excerpt">{article.data.excerpt}</p>
+									<p class="card-excerpt">{article.excerpt}</p>
 									<div class="card-meta">
 										{authorSlug ? (
 											<a href={`/penulis/${authorSlug}`} class="meta-author-link">
@@ -87,9 +100,9 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 											<span class="meta-author">{authorName}</span>
 										)}
 										<span class="meta-sep">•</span>
-										<time class="meta-date">{formatIndonesianDate(article.data.publishedAt)}</time>
+										<time class="meta-date">{formatIndonesianDate(article.publishedAt)}</time>
 										<span class="meta-sep">•</span>
-										<span class="meta-reading-time">{formatReadingTime(getReadingTime(article.data.content), { short: true })}</span>
+										<span class="meta-reading-time">{formatReadingTime(getReadingTimeFromWordCount(article.wordCount), { short: true })}</span>
 									</div>
 								</div>
 							</article>

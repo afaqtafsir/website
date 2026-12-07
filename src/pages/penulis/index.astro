@@ -1,64 +1,18 @@
 ---
-import { getEmDashCollection, getSiteSettings } from "emdash";
+import SanityImage from "../../components/sanity/SanityImage.astro";
 import Base from "../../layouts/Base.astro";
+import { sanityClient } from "../../sanity/client";
+import { ALL_AUTHORS_QUERY, SITE_SETTINGS_QUERY } from "../../sanity/queries";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
-const [{ entries: articles, cacheHint }, siteSettings] = await Promise.all([
-	getEmDashCollection("articles", {
-		status: "published",
-		limit: 100,
-	}),
-	getSiteSettings(),
+const [rawAuthors, siteSettings] = await Promise.all([
+	sanityClient.fetch(ALL_AUTHORS_QUERY),
+	sanityClient.fetch(SITE_SETTINGS_QUERY),
 ]);
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
+const authors = rawAuthors.filter((a) => a.articleCount > 0);
 
-// Aggregate unique bylines with article counts
-interface AuthorAggregate {
-	id: string;
-	slug: string;
-	displayName: string;
-	bio: string | null;
-	avatarMediaId: string | null;
-	avatarStorageKey?: string | null;
-	isGuest: boolean;
-	articleCount: number;
-}
-
-const bylineMap = new Map<string, AuthorAggregate>();
-
-for (const article of articles) {
-	for (const credit of article.data.bylines ?? []) {
-		const { byline } = credit;
-		if (!byline) continue;
-
-		if (!bylineMap.has(byline.id)) {
-			bylineMap.set(byline.id, {
-				id: byline.id,
-				slug: byline.slug,
-				displayName: byline.displayName,
-				bio: byline.bio ?? null,
-				avatarMediaId: byline.avatarMediaId ?? null,
-				avatarStorageKey: byline.avatarStorageKey ?? null,
-				isGuest: byline.isGuest,
-				articleCount: 0,
-			});
-		}
-		const author = bylineMap.get(byline.id)!;
-		author.articleCount += 1;
-	}
-}
-
-const authors = Array.from(bylineMap.values()).sort((a, b) => {
-	if (b.articleCount !== a.articleCount) {
-		return b.articleCount - a.articleCount;
-	}
-	return a.displayName.localeCompare(b.displayName);
-});
-
-// Helper for initials
 function getInitials(name: string) {
 	const parts = name
 		.replace(/^(Dr\.|Prof\.|K\.H\.|Ustadz|Ustadzah)\s+/gi, "")
@@ -157,20 +111,22 @@ function getInitials(name: string) {
 						<article
 							class="author-card"
 							data-author-card
-							data-name={author.displayName.toLowerCase()}
+							data-name={author.name.toLowerCase()}
 							data-bio={(author.bio ?? "").toLowerCase()}
 						>
 							<div class="card-top-row">
 								<div class="author-avatar-wrap">
-									{author.avatarStorageKey || author.avatarMediaId ? (
-										<img
-											src={`/_emdash/api/media/file/${author.avatarStorageKey || author.avatarMediaId}`}
-											alt={author.displayName}
+									{author.avatar?.asset ? (
+										<SanityImage
+											image={author.avatar}
+											alt={author.name}
+											width={160}
+											height={160}
 											class="author-avatar-img"
 										/>
 									) : (
 										<div class="author-avatar-fallback">
-											{getInitials(author.displayName)}
+											{getInitials(author.name)}
 										</div>
 									)}
 								</div>
@@ -178,7 +134,7 @@ function getInitials(name: string) {
 
 							<div class="card-info">
 								<h2 class="author-name">
-									<a href={`/penulis/${author.slug}`}>{author.displayName}</a>
+									<a href={`/penulis/${author.slug}`}>{author.name}</a>
 								</h2>
 								<p class="author-bio">
 									{author.bio}
@@ -194,7 +150,7 @@ function getInitials(name: string) {
 									<span>{author.articleCount} Artikel</span>
 								</div>
 
-								<a href={`/penulis/${author.slug}`} class="profile-link" aria-label={`Lihat profil dan artikel ${author.displayName}`}>
+								<a href={`/penulis/${author.slug}`} class="profile-link" aria-label={`Lihat profil dan artikel ${author.name}`}>
 									<span>Lihat Profil →</span>
 								</a>
 							</div>
@@ -554,7 +510,7 @@ function getInitials(name: string) {
 		flex-shrink: 0;
 	}
 
-	.author-avatar-img {
+	.author-avatar-wrap :global(.author-avatar-img) {
 		width: 72px;
 		height: 72px;
 		border-radius: 50%;
