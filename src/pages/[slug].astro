@@ -4,12 +4,12 @@ import SanityPortableText from "../components/sanity/SanityPortableText.astro";
 import Base from "../layouts/Base.astro";
 import { sanityClient } from "../sanity/client";
 import { urlFor } from "../sanity/image";
+import { ALL_PAGES_QUERY, PAGE_BY_SLUG_QUERY } from "../sanity/queries";
 import {
-	ALL_PAGES_QUERY,
-	ARTICLE_BY_SLUG_QUERY,
-	PAGE_BY_SLUG_QUERY,
-} from "../sanity/queries";
-import { getArticleList, getSiteSettings } from "../sanity/site-data";
+	getArticleBySlug,
+	getArticleList,
+	getSiteSettings,
+} from "../sanity/site-data";
 import type { ALL_ARTICLES_QUERY_RESULT } from "../sanity/types";
 import {
 	formatReadingTime,
@@ -43,7 +43,7 @@ if (!slug) {
 }
 
 const [article, siteSettings] = await Promise.all([
-	sanityClient.fetch(ARTICLE_BY_SLUG_QUERY, { slug }),
+	getArticleBySlug(slug),
 	getSiteSettings(),
 ]);
 

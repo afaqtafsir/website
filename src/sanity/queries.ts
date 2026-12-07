@@ -60,6 +60,17 @@ const ARTICLE_CARD_FIELDS = /* groq */ `
   "wordCount": count(string::split(pt::text(body), " "))
 `;
 
+const ARTICLE_DETAIL_FIELDS = /* groq */ `
+  ${ARTICLE_CARD_FIELDS},
+  _updatedAt,
+  body[]{
+    ...,
+    _type == "image" => {
+      ${IMAGE_FRAGMENT}
+    }
+  }
+`;
+
 const EDITION_FIELDS = /* groq */ `
   _id,
   title,
@@ -112,16 +123,15 @@ export const ALL_ARTICLES_QUERY = defineQuery(/* groq */ `
   }
 `);
 
+export const ALL_ARTICLE_DETAILS_QUERY = defineQuery(/* groq */ `
+  *[_type == "article" && defined(slug.current)] | order(publishedAt desc){
+    ${ARTICLE_DETAIL_FIELDS}
+  }
+`);
+
 export const ARTICLE_BY_SLUG_QUERY = defineQuery(/* groq */ `
   *[_type == "article" && slug.current == $slug][0]{
-    ${ARTICLE_CARD_FIELDS},
-    _updatedAt,
-    body[]{
-      ...,
-      _type == "image" => {
-        ${IMAGE_FRAGMENT}
-      }
-    }
+    ${ARTICLE_DETAIL_FIELDS}
   }
 `);
 

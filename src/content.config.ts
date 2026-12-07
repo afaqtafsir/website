@@ -1,17 +1,23 @@
 import { defineCollection } from "astro:content";
 import { sanityClient } from "./sanity/client";
-import { ALL_ARTICLES_QUERY, SITE_SETTINGS_QUERY } from "./sanity/queries";
+import {
+	ALL_ARTICLE_DETAILS_QUERY,
+	SITE_SETTINGS_QUERY,
+} from "./sanity/queries";
 
 const sanityBuildData = defineCollection({
 	loader: async () => {
 		if (!import.meta.env.SANITY_BUILD_DATA) return [];
 
-		const [articles, settings] = await Promise.all([
-			sanityClient.fetch(ALL_ARTICLES_QUERY),
+		const [articleDetails, settings] = await Promise.all([
+			sanityClient.fetch(ALL_ARTICLE_DETAILS_QUERY),
 			sanityClient.fetch(SITE_SETTINGS_QUERY),
 		]);
+		const articles = articleDetails.map(
+			({ body, _updatedAt, ...summary }) => summary,
+		);
 
-		return [{ id: "site", articles, settings }];
+		return [{ id: "site", articles, articleDetails, settings }];
 	},
 });
 
