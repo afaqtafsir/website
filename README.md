@@ -18,9 +18,10 @@ bun install
 bun run dev
 ```
 
-To preview against the Sanity `staging` dataset locally:
+To develop or preview against the Sanity `staging` dataset locally:
 ```bash
-PUBLIC_SANITY_DATASET=staging bun run dev
+bun run dev:staging      # dev server using staging dataset
+bun run preview:staging  # static build + Pagefind + preview using staging dataset
 ```
 
 ### Sanity Studio

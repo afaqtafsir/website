@@ -6,8 +6,11 @@
 	"packageManager": "bun@1.4.4",
 	"scripts": {
 		"dev": "astro dev",
+		"dev:staging": "PUBLIC_SANITY_DATASET=staging astro dev",
 		"build": "astro build && pagefind --site dist/client",
+		"build:staging": "PUBLIC_SANITY_DATASET=staging bun run build",
 		"preview": "astro preview",
+		"preview:staging": "bun run build:staging && astro preview",
 		"deploy": "bun run build && wrangler deploy",
 		"typecheck": "astro check",
 		"cf-typegen": "wrangler types",
