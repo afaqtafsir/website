@@ -1,3 +1,5 @@
+> **Archived historical PRD (v1.2 — EmDash era).** The site has since migrated to **Sanity CMS + static Astro + Pagefind** (see [`README.md`](../../README.md) and [`docs/editorial-and-publishing-workflow.md`](../editorial-and-publishing-workflow.md)). Kept for original product vision, brand identity, and Phase 2 direction.
+
 # Product Requirement Document (PRD)
 
 ## Project: Afaq Tafsir (afaqtafsir.id)
