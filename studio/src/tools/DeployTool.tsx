@@ -19,8 +19,8 @@ interface DeployTriggerDoc {
 }
 
 function formatTimestamp(iso?: string): string {
-	if (!iso) return "Belum pernah dipicu";
-	return new Date(iso).toLocaleString("id-ID", {
+	if (!iso) return "No rebuilds triggered yet";
+	return new Date(iso).toLocaleString("en-GB", {
 		day: "numeric",
 		month: "long",
 		year: "numeric",
@@ -74,7 +74,7 @@ function DeployToolView() {
 			setStatus("success");
 		} catch (err) {
 			setErrorMsg(
-				err instanceof Error ? err.message : "Gagal memicu rebuild website.",
+				err instanceof Error ? err.message : "Could not trigger a website rebuild.",
 			);
 			setStatus("error");
 		}
@@ -90,7 +90,7 @@ function DeployToolView() {
 								Rebuild Website
 							</Heading>
 							<Text size={1} muted>
-								Terbitkan seluruh perubahan terbaru dari dataset production ke
+								Publish all recent changes from the production dataset to
 								afaqtafsir.id.
 							</Text>
 						</Stack>
@@ -100,14 +100,14 @@ function DeployToolView() {
 					<Card padding={4} radius={2} tone="transparent" border>
 						<Stack gap={2}>
 							<Text size={1} weight="semibold">
-								Terakhir dipicu
+								Last triggered
 							</Text>
 							<Text size={1} muted>
 								{formatTimestamp(lastDeploy?.triggeredAt)}
 							</Text>
 							{lastDeploy?.note && (
 								<Text size={1} muted>
-									Catatan: {lastDeploy.note}
+									Note: {lastDeploy.note}
 								</Text>
 							)}
 						</Stack>
@@ -115,13 +115,13 @@ function DeployToolView() {
 
 					<Stack gap={2}>
 						<Text as="label" htmlFor="deploy-note" size={1} weight="semibold">
-							Catatan singkat (opsional)
+							Short note (optional)
 						</Text>
 						<TextInput
 							id="deploy-note"
 							value={note}
 							onChange={(event) => setNote(event.currentTarget.value)}
-							placeholder="Contoh: Terbit 2 artikel baru Mufassir Summit"
+							placeholder="Example: Publish two new Mufassir Summit articles"
 							disabled={status === "loading"}
 						/>
 					</Stack>
@@ -131,8 +131,8 @@ function DeployToolView() {
 							icon={RocketIcon}
 							text={
 								status === "loading"
-									? "Memicu rebuild..."
-									: "Rebuild Website Sekarang"
+									? "Triggering rebuild…"
+									: "Rebuild Website Now"
 							}
 							tone="primary"
 							onClick={handleDeploy}
@@ -143,8 +143,8 @@ function DeployToolView() {
 					{status === "success" && (
 						<Card padding={3} radius={2} tone="positive" border>
 							<Text size={1}>
-								Rebuild berhasil dipicu. Website akan diperbarui dalam ~15–30
-								detik via Cloudflare Workers Builds.
+								Rebuild requested. The website will update in about 15–30 seconds
+								via Cloudflare Workers Builds.
 							</Text>
 						</Card>
 					)}
