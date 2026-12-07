@@ -245,34 +245,7 @@ if (article) {
 					</div>
 				</section>
 
-				{/* 5. MODERATED DISCUSSION BOX */}
-				<section class="discussion-box-section" aria-label="Ruang Diskusi Ilmiah" data-pagefind-ignore>
-					<div class="discussion-header">
-						<div class="discussion-title-row">
-							<h3 class="discussion-title">Ruang Diskusi Ilmiah</h3>
-						</div>
-						<p class="discussion-desc">
-							Sampaikan tanggapan, elaborasi metodologis, atau kritik ilmiah secara santun dan bertanggung jawab.
-						</p>
-					</div>
-					<div class="discussion-card">
-						<textarea
-							placeholder="Tuliskan pandangan atau tanggapan ilmiah Anda atas kajian ini..."
-							rows="4"
-							class="discussion-textarea"
-						></textarea>
-						<div class="discussion-actions">
-							<span class="discussion-guideline-note">
-								*Diskusi dikurasi oleh Dewan Redaksi Afaq Tafsir sesuai Kode Etik Publikasi.
-							</span>
-							<button type="button" class="btn-submit-discussion" onclick="alert('Terima kasih. Tanggapan Anda telah diterima dan akan ditinjau oleh Dewan Redaksi.')">
-								Kirim Tanggapan
-							</button>
-						</div>
-					</div>
-				</section>
-
-				{/* 6. KAJIAN TERKAIT (3-CARD GRID) */}
+				{/* 5. KAJIAN TERKAIT (3-CARD GRID) */}
 				{relatedArticles.length > 0 && (
 					<section class="related-articles-section" aria-label="Kajian Terkait" data-pagefind-ignore>
 						<div class="section-header">
@@ -885,96 +858,7 @@ if (article) {
 	}
 
 	/* ==========================================================================
-	   5. MODERATED DISCUSSION BOX
-	   ========================================================================== */
-	.discussion-box-section {
-		margin: var(--spacing-12) 0;
-		background: #fbfdff;
-		border: 1px solid var(--sky-200);
-		border-radius: var(--radius-lg);
-		padding: var(--spacing-6);
-	}
-
-	:global(.dark) .discussion-box-section {
-		background: rgba(8, 26, 47, 0.4);
-		border-color: rgba(52, 198, 244, 0.2);
-	}
-
-	.discussion-title-row {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin-bottom: var(--spacing-2);
-	}
-
-	.discussion-title {
-		font-size: 1.2rem;
-		color: var(--blue-950);
-		margin: 0;
-	}
-
-	:global(.dark) .discussion-title {
-		color: var(--white);
-	}
-
-	.discussion-desc {
-		font-size: 0.85rem;
-		color: var(--slate-600);
-		margin-bottom: var(--spacing-4);
-	}
-
-	.discussion-textarea {
-		width: 100%;
-		padding: var(--spacing-3);
-		border: 1px solid var(--sky-200);
-		border-radius: var(--radius-md);
-		font-family: var(--font-sans);
-		font-size: 0.9rem;
-		color: var(--slate-800);
-		background: var(--white);
-		margin-bottom: var(--spacing-3);
-		resize: vertical;
-	}
-
-	:global(.dark) .discussion-textarea {
-		background: var(--blue-950);
-		border-color: rgba(52, 198, 244, 0.3);
-		color: var(--white);
-	}
-
-	.discussion-actions {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: var(--spacing-3);
-	}
-
-	.discussion-guideline-note {
-		font-size: 0.75rem;
-		color: var(--slate-500);
-		font-style: italic;
-	}
-
-	.btn-submit-discussion {
-		padding: 8px 18px;
-		background: var(--blue-900);
-		color: var(--white);
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		font-weight: 700;
-		border: none;
-		border-radius: var(--radius-full);
-		cursor: pointer;
-		transition: background var(--transition-fast);
-	}
-
-	.btn-submit-discussion:hover {
-		background: var(--blue-800);
-	}
-
-	/* ==========================================================================
-	   6. KAJIAN TERKAIT (3-CARD GRID)
+	   5. KAJIAN TERKAIT (3-CARD GRID)
 	   ========================================================================== */
 	.related-articles-section {
 		margin-top: var(--spacing-16);
