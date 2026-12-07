@@ -12,29 +12,86 @@ interface Props {
 }
 
 const { value } = Astro.props;
-const blocks = Array.isArray(value) ? value : [];
+const rawBlocks = Array.isArray(value) ? value : [];
 
-// Collect footnotes in document order for bottom Catatan Kaki section
-const footnotes: Array<{ key: string; text: string }> = [];
-for (const block of blocks) {
-	if (
-		block &&
-		typeof block === "object" &&
-		"markDefs" in block &&
-		Array.isArray((block as { markDefs?: unknown[] }).markDefs)
-	) {
-		for (const def of (block as { markDefs: Array<Record<string, unknown>> })
-			.markDefs) {
-			if (
-				def?._type === "footnote" &&
-				typeof def._key === "string" &&
-				typeof def.text === "string"
-			) {
-				footnotes.push({ key: def._key, text: def.text });
+// Collect footnotes in span appearance order and assign 1-based numbers
+const footnotes: Array<{ key: string; text: string; number: number }> = [];
+const footnoteNumbers = new Map<string, number>();
+
+for (const block of rawBlocks) {
+	if (!block || typeof block !== "object" || !("markDefs" in block)) continue;
+	const markDefs = (block as { markDefs?: unknown[] }).markDefs;
+	if (!Array.isArray(markDefs) || markDefs.length === 0) continue;
+
+	const fnDefByKey = new Map<string, string>();
+	for (const def of markDefs as Array<Record<string, unknown>>) {
+		if (
+			def?._type === "footnote" &&
+			typeof def._key === "string" &&
+			typeof def.text === "string"
+		) {
+			fnDefByKey.set(def._key, def.text);
+		}
+	}
+	if (fnDefByKey.size === 0) continue;
+
+	const registerFootnote = (key: string) => {
+		if (footnoteNumbers.has(key)) return;
+		const text = fnDefByKey.get(key);
+		if (text === undefined) return;
+		const number = footnotes.length + 1;
+		footnoteNumbers.set(key, number);
+		footnotes.push({ key, text, number });
+	};
+
+	const children = (block as { children?: unknown[] }).children;
+	if (Array.isArray(children)) {
+		for (const span of children as Array<Record<string, unknown>>) {
+			if (!Array.isArray(span?.marks)) continue;
+			for (const mark of span.marks) {
+				if (typeof mark === "string") registerFootnote(mark);
 			}
 		}
 	}
+
+	// Fallback for any footnote markDef not referenced in children
+	for (const key of fnDefByKey.keys()) {
+		registerFootnote(key);
+	}
 }
+
+// Pass 1-based numbers to FootnoteMark without mutating Astro.props.value
+const blocks =
+	footnoteNumbers.size === 0
+		? rawBlocks
+		: rawBlocks.map((block) => {
+				if (!block || typeof block !== "object" || !("markDefs" in block)) {
+					return block;
+				}
+				const markDefs = (block as { markDefs?: unknown[] }).markDefs;
+				if (!Array.isArray(markDefs)) return block;
+				return {
+					...(block as Record<string, unknown>),
+					markDefs: markDefs.map((def) => {
+						if (
+							def &&
+							typeof def === "object" &&
+							(def as Record<string, unknown>)._type === "footnote" &&
+							typeof (def as Record<string, unknown>)._key === "string"
+						) {
+							const key = (def as Record<string, unknown>)._key as string;
+							const num = footnoteNumbers.get(key);
+							if (num !== undefined) {
+								return {
+									...(def as Record<string, unknown>),
+									_footnoteNumber: num,
+								};
+							}
+						}
+						return def;
+					}),
+				};
+			});
 
 const components = {
 	type: {
@@ -60,12 +117,15 @@ const components = {
 					<h2 class="pt-footnotes-heading">Catatan Kaki</h2>
 					<ol class="pt-footnotes-list">
 						{footnotes.map((fn) => (
-							<li id={`fn-${fn.key}`} class="pt-footnote-item">
+							<li
+								id={`fn-${fn.key}`}
+								class="pt-footnote-item footnote-target"
+							>
 								<span>{fn.text}</span>{" "}
 								<a
 									href={`#fnref-${fn.key}`}
 									class="pt-footnote-back"
-									aria-label="Kembali ke teks"
+									aria-label={`Kembali ke teks catatan kaki ${fn.number}`}
 								>
 									↩
 								</a>
