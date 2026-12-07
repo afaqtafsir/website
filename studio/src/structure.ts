@@ -1,4 +1,5 @@
 import { CogIcon } from "@sanity/icons/Cog";
+import { FilterIcon } from "@sanity/icons/Filter";
 import type { StructureResolver } from "sanity/structure";
 
 const SINGLETON_TYPES = new Set(["siteSettings", "deployTrigger"]);
@@ -20,6 +21,22 @@ export const structure: StructureResolver = (S) =>
 			S.divider(),
 			S.documentTypeListItem("article").title("Artikel"),
 			S.documentTypeListItem("edition").title("Edisi Khusus"),
+			S.listItem()
+				.title("Artikel per Edisi")
+				.id("articlesByEdition")
+				.icon(FilterIcon)
+				.child(
+					S.documentTypeList("edition")
+						.title("Pilih Edisi Khusus")
+						.child((editionId) =>
+							S.documentList()
+								.title("Artikel Edisi")
+								.schemaType("article")
+								.filter('_type == "article" && edition._ref == $editionId')
+								.params({ editionId })
+								.defaultOrdering([{ field: "publishedAt", direction: "desc" }]),
+						),
+				),
 			S.documentTypeListItem("page").title("Halaman"),
 			S.documentTypeListItem("author").title("Penulis"),
 			S.divider(),
