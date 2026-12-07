@@ -1,108 +1,51 @@
-This is an EmDash site -- a CMS built on Astro with a full admin UI.
+# Afaq Tafsir Website
+
+Static Astro site backed by **Sanity CMS** (`studio/`), **Pagefind** static search, and **Cloudflare Workers** (static assets + lightweight D1 view-analytics API).
+
+## Architecture
+
+- **Frontend (`/`):** Astro (`output: "static"`) with `@astrojs/cloudflare`. All public content pages are pre-rendered at build time.
+- **CMS (`studio/`):** Self-contained Sanity v6 Studio workspace (own `package.json`, `bun.lock`, `wrangler.jsonc`) with dual workspaces (`production` and `staging`) targeting Sanity project `z7qbny72`.
+- **Search:** Build-time static search via Pagefind (`pagefind --site dist/client`), indexing elements marked with `data-pagefind-body`.
+- **View Analytics (SSR only):** `src/pages/api/views/[slug].ts` and `src/pages/api/views/popular.ts` (`export const prerender = false`) backed by the Cloudflare D1 `DB` binding (`afaqtafsir-website`).
 
 ## Commands
 
 ```bash
-npx emdash dev        # Start dev server (runs migrations, seeds, generates types)
-npx emdash types      # Regenerate TypeScript types from schema
+bun run dev              # Astro dev server against production dataset
+bun run dev:staging      # Astro dev server against staging dataset
+bun run build            # Static build + Pagefind index (production)
+bun run build:staging    # Static build + Pagefind index (staging)
+bun run preview          # Preview built site (production)
+bun run preview:staging  # Build & preview against staging dataset
+bun run typecheck        # astro check
+bun run studio:dev       # Start Sanity Studio locally (http://localhost:3333)
+bun run studio:typegen   # Extract schema & regenerate src/sanity/types.ts
+bun run --cwd studio typecheck  # tsc --noEmit for Studio
 ```
-
-The admin UI is at `http://localhost:4321/_emdash/admin`.
 
 ## Key Files
 
-| File                     | Purpose                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `astro.config.mjs`       | Astro config with `emdash()` integration, database, and storage                    |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                           |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets) |
-| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)             |
-| `src/layouts/Base.astro` | Base layout with EmDash wiring (menus, search, page contributions)                 |
-| `src/pages/`             | Astro pages -- all server-rendered                                                 |
+| Path | Purpose |
+| --- | --- |
+| `astro.config.mjs` | Static Astro config + Cloudflare adapter + fonts |
+| `wrangler.jsonc` | Cloudflare Worker config (`DB` D1 binding for view analytics) |
+| `studio/sanity.config.ts` | Dual-workspace Sanity Studio (`production` + `staging`) |
+| `studio/src/schemaTypes/` | Sanity document & block schemas (`article`, `edition`, `page`, `author`, `category`, `tag`, `siteSettings`, `portableText`, `ayatQuote`) |
+| `src/sanity/client.ts` | Sanity read client (`PUBLIC_SANITY_DATASET` defaults to `production`) |
+| `src/sanity/queries.ts` | Typed GROQ queries (`defineQuery`) |
+| `src/sanity/types.ts` | Auto-generated Sanity TypeGen output (do not hand-edit; excluded from Biome) |
+| `src/components/sanity/` | `SanityImage`, `SanityPortableText`, and custom block/mark renderers |
+| `src/layouts/Base.astro` | Base layout, navigation, theme toggle, search trigger |
+| `src/pages/` | Static pages + `/api/views/*` SSR endpoints |
 
-## Skills
+## Rules & Conventions
 
-Agent skills are in `.agents/skills/`. Load them when working on specific tasks:
-
-- **building-emdash-site** -- Querying content, rendering Portable Text, schema design, seed files, site features (menus, widgets, search, SEO, comments, bylines). Start here.
-- **creating-plugins** -- Building EmDash plugins with hooks, storage, admin UI, API routes, and Portable Text block types.
-- **emdash-cli** -- CLI commands for content management, seeding, type generation, and visual editing flow.
-
-## Documentation
-
-The EmDash docs are available as an MCP server at `https://docs.emdashcms.com/mcp`. When you need to verify an API, hook, config option, field type, or pattern, call `search_docs` against the live documentation rather than relying on training-data recall. The docs reflect current behaviour; assumptions may not.
-
-This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
-
-## Rules
-
-- All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
-- Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
-- `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
-- Always call `Astro.cache.set(cacheHint)` on pages that query content.
-- Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
-- **Database & Schema Source of Truth:** `seed/seed.json` is strictly Day-Zero bootstrap data. Modifying it has ZERO effect on deployed environments. Cloudflare D1 is the sole runtime source of truth. Schema updates and field removals require executing against D1 (`_emdash_fields` + physical `ec_<collection>` tables). For full details and operational runbooks, see [`docs/EMDASH_AND_CLOUDFLARE_DATA_LIFECYCLE.md`](docs/EMDASH_AND_CLOUDFLARE_DATA_LIFECYCLE.md).
-
-## This Template
-
-A blog with posts, pages, categories, tags, full-text search, and RSS. Designed for personal writing, technical writing, indie newsletters, and anything where the writing is the product. Editorial-tech aesthetic: confident sans-serif, restrained accent, real article structure with bylines and reading time.
-
-## Pages
-
-| Page        | Path               | What it shows                                                                                          |
-| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| Home        | `/`                | Featured post hero (large image + excerpt), latest posts grid                                          |
-| All posts   | `/posts`           | Article count, full post list with excerpts and tag chips                                              |
-| Post detail | `/posts/[slug]`    | Featured image, title, body, left meta column (authors + date), right TOC + search + categories gutter |
-| Search      | `/search`          | Full-text search UI                                                                                    |
-| Page        | `/pages/[slug]`    | Static page content (Portable Text)                                                                    |
-| Category    | `/category/[slug]` | Posts filtered by category                                                                             |
-| Tag         | `/tag/[slug]`      | Posts filtered by tag                                                                                  |
-| RSS         | `/rss.xml`         | Generated feed                                                                                         |
-
-## Schema
-
-- `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
-- `pages` collection: `title`, `content` (Portable Text). Used for `/about` etc.
-- Taxonomies: `category`, `tag`.
-- Single `primary` menu (Home, About, Posts by default).
-
-Site settings have `title` and `tagline` -- both render in the header / footer.
-
-## Visual character
-
-Single typeface: **Inter** on `--font-body`, used for everything including headings (`--font-heading` defaults to the body face; tighter letter-spacing on h1/h2). **JetBrains Mono** on `--font-mono` for inline code and code blocks. Body and headings share the same family; weight and size carry the hierarchy (`--font-weight-heading` 600, `--font-weight-display` 700 for h1/page titles).
-
-The brand colour is `#0066cc` (`--color-brand`) -- used for links, the post-card title hover, and the search input focus ring. There's also a secondary text colour (`--color-text-secondary`) and a `--color-muted` for meta info. Don't add a second accent.
-
-The article layout is the standout feature: a three-column reading view with a left meta column (author bylines, date), centred 680px body column, and a right gutter for search, table of contents, and categories. Don't flatten that into one column on desktop -- the layout signals "this is something to read".
-
-## Customisation
-
-Design tokens live in `src/styles/tokens.css` with their default values. To restyle the site, override tokens in `src/styles/theme.css` -- declarations there are unlayered, so they always beat the `@layer base` defaults. Don't edit `tokens.css` or `Base.astro` for visual changes.
-
-Colours are defined with `light-dark(<light>, <dark>)`, so each token carries both modes. Overriding with a plain colour changes light and dark at once; use `light-dark()` in the override to keep them distinct. There is no separate dark palette to maintain.
-
-Webfonts are configured in `astro.config.mjs` under `fonts:`. To swap the body face, change the `name:` for the entry bound to `cssVariable: "--font-body"`. Good alternatives: Geist, IBM Plex Sans, Söhne (if you have a licence), Public Sans. If you want a serif-bodied blog, swap to a humanist serif like Source Serif, Crimson Pro, or Lora -- but then also raise `--font-size-base` to `1.0625rem` for readability. To give headings their own face (or use a system font) without touching the font pipeline, override `--font-heading` or `--font-body` in `theme.css`.
-
-CSS variables worth knowing (see `tokens.css` for the full list):
-
-- `--color-brand`, `--color-brand-hover`, `--color-on-brand`, `--color-brand-ring`
-- `--color-bg`, `--color-bg-subtle`, `--color-surface`, `--color-text`, `--color-text-secondary`, `--color-muted`, `--color-border`, `--color-border-subtle`
-- `--font-body`, `--font-heading`, `--font-mono`
-- `--font-weight-heading` (600) / `--font-weight-display` (700) -- heading weights; lower them if you switch to a serif
-- `--tracking-tight` / `--tracking-snug` / `--tracking-wide` / `--tracking-wider` -- letter-spacing tokens used across headings and meta labels
-- `--content-width` (680px) -- article body column
-- `--wide-width` (1200px) -- max container
-- `--gutter-width` (200px) -- right sidebar (TOC) on article pages
-- `--meta-col-width` (180px) -- left meta column on article pages
-- `--avatar-size-{xs,sm,md,lg}` -- byline avatar sizes at different scales
-
-## What not to do
-
-- Don't add a second accent colour or coloured section backgrounds. The page should be black, white, and one blue.
-- Don't replace Inter with a display sans (Bebas, Anton, etc.). Headings rely on weight contrast, not novelty faces.
-- Don't collapse the article gutter on desktop -- it's part of the reading experience.
-- Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more"). Write a real tagline that says what this blog is about.
-- Don't seed the home page with three identical placeholder posts. If you only have one real post, show one real post.
-- Don't enable comments without a plan to moderate them. The template doesn't ship a comments system by default for a reason.
+- **Static by default:** Keep public content pages pre-rendered with `getStaticPaths()`. Only API endpoints (`src/pages/api/**`) should opt into `export const prerender = false`.
+- **Schema & TypeGen:** Whenever you change `studio/src/schemaTypes/**` or `src/sanity/queries.ts`, run `bun run studio:typegen` to keep `src/sanity/types.ts` in sync.
+- **Sanity Icons:** `@sanity/icons` v5 requires subpath imports (e.g. `@sanity/icons/DocumentText`), not root named exports.
+- **Images:** Render Sanity images via `<SanityImage />` (`src/components/sanity/SanityImage.astro`) or `urlFor()` (`src/sanity/image.ts`). When styling `<img>` inside `<SanityImage>` from a parent Astro component, use `:global(...)` so scoped styles reach the child component.
+- **Pagefind:** Keep `data-pagefind-body` on main article/page containers and `data-pagefind-ignore` on chrome (breadcrumbs, badges, author cards, related grids) so search results stay clean.
+- **Author directory (`/penulis`):** Authors with 0 published articles are intentionally filtered out of `/penulis` while still having `/penulis/[slug]` profiles and appearing in Studio pickers.
+- **Special editions (`/edisi/[slug]`):** Editions are managed as `edition` documents in Sanity. Edition articles are regular `article` documents linked via `article.edition` and served at the unified `/[slug]` route.
+- **Docs:** Current Cloudflare Free-tier limits live in `docs/CLOUDFLARE_RESOURCE_LIMITS_AND_MONITORING.md`. Historical pre-migration EmDash docs are archived under `docs/archive/emdash/`.
