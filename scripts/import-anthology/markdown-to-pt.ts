@@ -9,6 +9,7 @@ import type {
 	PhrasingContent,
 	Root,
 	RootContent,
+	Table,
 } from "mdast";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -71,13 +72,33 @@ export interface AyatQuoteBlock {
 	reference: string;
 }
 
-export type ArticleBodyBlock = PortableTextBlock | AyatQuoteBlock;
+export interface TableCellBlock {
+	_type: "cell";
+	_key: string;
+	value: PortableTextBlock[];
+}
+
+export interface TableRowBlock {
+	_type: "row";
+	_key: string;
+	cells: TableCellBlock[];
+}
+
+export interface TableBlock {
+	_type: "table";
+	_key: string;
+	headerRows: number;
+	rows: TableRowBlock[];
+}
+
+export type ArticleBodyBlock = PortableTextBlock | AyatQuoteBlock | TableBlock;
 
 export interface ParseStats {
 	words: number;
 	blocks: number;
 	headings: number;
 	ayatQuotes: number;
+	tables: number;
 	footnotes: number;
 }
 
@@ -280,6 +301,7 @@ export function parseArticleMarkdown(markdown: string): ParseResult {
 	let blockCounter = 0;
 	let headingCount = 0;
 	let ayatCount = 0;
+	let tableCount = 0;
 	let wordCount = 0;
 
 	function nextBlockKey(prefix = "blk"): string {
@@ -525,6 +547,30 @@ export function parseArticleMarkdown(markdown: string): ParseResult {
 		}
 	}
 
+	function parseTableNode(node: Table): TableBlock | null {
+		if (!node.children || node.children.length === 0) {
+			warnings.push("Empty Markdown table was skipped.");
+			return null;
+		}
+		const tableKey = nextBlockKey("tbl");
+		const rows: TableRowBlock[] = node.children.map((row, rowIdx) => ({
+			_type: "row",
+			_key: `${tableKey}-r${rowIdx + 1}`,
+			cells: row.children.map((cell, cellIdx) => ({
+				_type: "cell",
+				_key: `${tableKey}-r${rowIdx + 1}-c${cellIdx + 1}`,
+				value: [buildTextBlock("normal", cell.children)],
+			})),
+		}));
+		tableCount += 1;
+		return {
+			_type: "table",
+			_key: tableKey,
+			headerRows: 1,
+			rows,
+		};
+	}
+
 	function walkRootNode(node: RootContent) {
 		switch (node.type) {
 			case "yaml":
@@ -557,6 +603,11 @@ export function parseArticleMarkdown(markdown: string): ParseResult {
 			case "list":
 				walkList(node as List, 1);
 				return;
+			case "table": {
+				const tableBlock = parseTableNode(node as Table);
+				if (tableBlock) body.push(tableBlock);
+				return;
+			}
 			case "code": {
 				const codeNode = node as Code;
 				if (codeNode.lang?.trim().toLowerCase() === "ayat") {
@@ -624,6 +675,7 @@ export function parseArticleMarkdown(markdown: string): ParseResult {
 			blocks: body.length,
 			headings: headingCount,
 			ayatQuotes: ayatCount,
+			tables: tableCount,
 			footnotes: seenRefs.size,
 		},
 	};

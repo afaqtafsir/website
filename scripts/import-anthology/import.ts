@@ -220,7 +220,7 @@ for (const chapter of selected) {
 		legacyId: `aab-ch-${fm.chapter}`,
 	};
 
-	const summary = `${docId} | "${fm.title}" | author=${author.name} | edition=${edition?.title ?? "none"} | ${parsed.stats.blocks} blocks, ${parsed.stats.ayatQuotes} ayat, ${parsed.stats.footnotes} footnotes`;
+	const summary = `${docId} | "${fm.title}" | author=${author.name} | edition=${edition?.title ?? "none"} | ${parsed.stats.blocks} blocks, ${parsed.stats.ayatQuotes} ayat, ${parsed.stats.tables} tables, ${parsed.stats.footnotes} footnotes`;
 	docsToWrite.push({ chapterId: chapter.id, doc, summary });
 
 	for (const warn of parsed.warnings) {

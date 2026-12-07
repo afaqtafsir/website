@@ -82,7 +82,7 @@ for (const chapter of selected) {
 
 	const status = result.errors.length === 0 ? "OK" : "FAIL";
 	console.log(
-		`[${status}] Ch. ${chapter.id} | ${result.stats.words} words | ${result.stats.blocks} blocks | ${result.stats.headings} headings | ${result.stats.ayatQuotes} ayat | ${result.stats.footnotes} footnotes`,
+		`[${status}] Ch. ${chapter.id} | ${result.stats.words} words | ${result.stats.blocks} blocks | ${result.stats.headings} headings | ${result.stats.ayatQuotes} ayat | ${result.stats.tables} tables | ${result.stats.footnotes} footnotes`,
 	);
 
 	for (const err of result.errors) {
