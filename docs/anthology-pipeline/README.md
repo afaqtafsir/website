@@ -11,6 +11,7 @@ Reusable pipeline for turning a multi-chapter Indonesian anthology PDF (starting
 | [`EXTRACTION_AND_MARKDOWN_SPEC.md`](./EXTRACTION_AND_MARKDOWN_SPEC.md) | Visual PDF extraction rules, YAML frontmatter schema, compact slug & poster excerpt conventions, footnote recalculation, `ayat` blocks (`partial: true`, `۞` stripping), and GFM tables. |
 | [`OPERATIONAL_RUNBOOK.md`](./OPERATIONAL_RUNBOOK.md) | Step-by-step batch publishing workflow, Canva thumbnail extraction, safe author avatar & bio updates, Studio review/deploy, and every pitfall/fix discovered while building the pipeline. |
 | [`MUFASSIR_SUMMIT_2026_STATUS.md`](./MUFASSIR_SUMMIT_2026_STATUS.md) | Live handoff snapshot of all 24 chapters, queue order, parsed/uploaded/published states, remaining chapters, and known editorial exceptions. |
+| [`DECISIONS_AND_HISTORY.md`](./DECISIONS_AND_HISTORY.md) | Context log of what was built so far, architectural decision rationales, operational milestones, and commit history. |
 | [`../editorial-and-publishing-workflow.md`](../editorial-and-publishing-workflow.md) | General Sanity Studio publishing, Special Editions (`Edisi Khusus`), `/penulis` directory rules, and Cloudflare Deploy Trigger rebuilds. |
 
 ---
