@@ -39,6 +39,24 @@ export const structure: StructureResolver = (S) =>
 				),
 			S.documentTypeListItem("page").title("Halaman"),
 			S.documentTypeListItem("author").title("Penulis"),
+			S.listItem()
+				.title("Penulis per Edisi")
+				.id("authorsByEdition")
+				.icon(FilterIcon)
+				.child(
+					S.documentTypeList("edition")
+						.title("Pilih Edisi Khusus")
+						.child((editionId) =>
+							S.documentList()
+								.title("Penulis Edisi")
+								.schemaType("author")
+								.filter(
+									'_type == "author" && (_id in *[_type == "edition" && _id == $editionId][0].contributors[]._ref || count(*[_type == "article" && edition._ref == $editionId && references(^._id)]) > 0)',
+								)
+								.params({ editionId })
+								.defaultOrdering([{ field: "name", direction: "asc" }]),
+						),
+				),
 			S.divider(),
 			S.documentTypeListItem("category").title("Kategori"),
 			S.documentTypeListItem("tag").title("Tag"),
