@@ -42,6 +42,7 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 | `src/pages/` | Static pages + `/api/views/*` SSR endpoints |
 | `scripts/lib/quran-com.ts` | Reusable Quran.com API v4 Uthmani verse fetcher with Zod validation & local cache |
 | `scripts/import-anthology/` | PDF splitter, Quranic ayat syncer, Markdown AST validator, and Sanity draft importer |
+| `docs/anthology-pipeline/` | Architecture, visual extraction spec, operational runbook, decisions log, and 24-chapter handoff status for Mufassir Summit 2026 |
 
 ## Rules & Conventions
 
@@ -53,5 +54,6 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 - **Pagefind:** Keep `data-pagefind-body` on main article/page containers and `data-pagefind-ignore` on chrome (breadcrumbs, badges, author cards, related grids) so search results stay clean.
 - **Author directory (`/penulis`):** Authors with 0 published articles are intentionally filtered out of `/penulis` while still having `/penulis/[slug]` profiles and appearing in Studio pickers.
 - **Special editions (`/edisi/[slug]`):** Editions are managed as `edition` documents in Sanity. Edition articles are regular `article` documents linked via `article.edition` and served at the unified `/[slug]` route.
+- **Mufassir Summit 2026 / Anthology pipeline:** Whenever a task involves the *Mufassir Summit 2026* special edition, *Ayat-Ayat Untuk Bumi* chapters, PDF/thumbnail extraction, author avatar/bio syncing, or Sanity draft imports, read `docs/anthology-pipeline/README.md` and the relevant guides (`EXTRACTION_AND_MARKDOWN_SPEC.md`, `OPERATIONAL_RUNBOOK.md`, `MUFASSIR_SUMMIT_2026_STATUS.md`, `DECISIONS_AND_HISTORY.md`) first before acting.
 - **Quranic Arabic (`ayatQuote`):** Never hand-transcribe Quranic Arabic or copy garbled Arabic from PDF text layers. Always fetch or verify authoritative Uthmani script from Quran.com API v4 via `scripts/lib/quran-com.ts` (or `bun scripts/import-anthology/sync-ayat.ts --chapters <ids>` for anthology Markdown imports, `--check` to verify).
 - **Docs:** Current Cloudflare Free-tier limits live in `docs/CLOUDFLARE_RESOURCE_LIMITS_AND_MONITORING.md`. Historical pre-migration EmDash docs are archived under `docs/archive/emdash/`.
