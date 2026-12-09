@@ -1,6 +1,8 @@
 # Anthology Import Pipeline (`Ayat-Ayat Untuk Bumi`)
 
-Reusable 3-step pipeline for splitting the anthology PDF, validating per-chapter intermediate Markdown, and importing drafts into Sanity CMS.
+Reusable pipeline for splitting the anthology PDF, syncing authoritative Quran.com Uthmani Arabic, validating per-chapter intermediate Markdown, and importing drafts (plus cover thumbnails and author avatars) into Sanity CMS.
+
+For the full extraction spec, operational runbook, troubleshooting guide, and live 24-chapter handoff status, see [`docs/anthology-pipeline/README.md`](../../docs/anthology-pipeline/README.md).
 
 ## Directory Layout
 
