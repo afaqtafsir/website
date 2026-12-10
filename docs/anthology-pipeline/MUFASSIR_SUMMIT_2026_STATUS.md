@@ -10,6 +10,17 @@ Snapshot of *Ayat-Ayat Untuk Bumi: Membaca Krisis Ekologi Melalui Al-Quran* (`ed
 
 ---
 
+## Resolved Author Assignments
+
+The contributor form had overlapping claims involving chapters `05` and `20`. Both cases were resolved, and `references/chapters/manifest.json` records the confirmed assignments. [Resolution history](./DECISIONS_AND_HISTORY.md)
+
+| Ch. | Article | Confirmed author |
+| --- | --- | --- |
+| `05` | Perkembangan Diskursus Ekologi dalam Tafsir: dari Tafsir Klasik Hingga Tafsir Kontemporer | Lathifah Khairunnisa |
+| `06` | Dari Antroposentrisme Menuju Ekoteosentrisme: Tiga Fase Paradigma Tafsir dalam Merespons Krisis Ekologi | Imtiyaz Zahirah |
+| `20` | Konsumsi, Israf, dan Sampah Plastik: Etika Gaya Hidup dalam Al-Quran | Arifa Nuril Kaunaini |
+| `23` | Takaran Qurani dalam Konsumsi Sehari-hari | Siti Al-Ayna Mardhiyah |
+
 ## 24-Chapter Status Table
 
 | Queue | Ch. | Author (`authorSlug`) | Book pp. | Pipeline Status | Production URL Slug | Assets & Notes |
@@ -28,7 +39,7 @@ Snapshot of *Ayat-Ayat Untuk Bumi: Membaca Krisis Ekologi Melalui Al-Quran* (`ed
 | 12 | `21` | Winda Nadia Putri Noer Latief (`winda-nadia-putri-noer-latief`) | 223–233 | **Validated `.md` (ready to import)** | `perubahan-iklim-krisis-ekologi-kontemporer` | Thumb & avatar linked; poster excerpt applied; `0 errors`. |
 | 13 | `15` | Nurul Fahdilah (`nurul-fahdilah`) | 159–168 | **Validated `.md` (ready to import)** | `maqashid-syariah-perlindungan-lingkungan` | Thumb & avatar linked; broken DOI (`[^2]`), placeholder publisher (`[^1]`), title spacing (`[^6]`), and duplicate pages (`[^22]`) cleaned. |
 | 14 | `02` | Jamil Burhanuddin (`jamil-burhanuddin`) | 10–21 | **Validated `.md` (ready to import)** | `eksploitasi-alam-kritik-antroposentrisme` | Thumb & avatar linked; 0 standalone `ayat` blocks (8 inline citations matching printed layout). |
-| 15 | `06` | Imtiyaz Zahirah (`imtiyaz-zahirah`) | 52–65 | **Not yet transcribed** | *(TBD)* | Resolved from Ch. `05` form mix-up. Avatar ready. Extract Canva cover from PDF p. 38. |
+| 15 | `06` | Imtiyaz Zahirah (`imtiyaz-zahirah`) | 52–65 | **Not yet transcribed** | *(TBD)* | Avatar ready. Extract Canva cover from PDF p. 38. |
 | 16 | `01` | Nur Aulia Saffanatul Husna (`nur-aulia-saffanatul-husna`) | 2–9 | **Not yet transcribed** | *(TBD)* | Avatar ready (`Saffa na30.webp`). Extract Canva cover from PDF p. 39. Watch for book p. 8 stray superscript `17` & split fn. `69`/`70`. |
 | 17 | `09` | Sonia Mala Hayati (`sonia-mala-hayati`) | 88–98 | **Not yet transcribed** | *(TBD)* | Avatar ready. Extract Canva cover from PDF p. 40. |
 | 18 | `20` | Arifa Nuril Kaunaini (`arifa-nuril-kaunaini`) | 214–222 | **Not yet transcribed** | *(TBD)* | Avatar ready. Correct portrait poster and excerpt on PDF p. 41. Replace the local landscape WebP, which shows Siti's name and photo. |
