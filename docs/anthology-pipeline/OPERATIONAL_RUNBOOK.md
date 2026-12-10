@@ -18,22 +18,42 @@ bun scripts/import-anthology/split-pdf.ts --chapters 05,23 # selected chapters
 - **Page offset invariant:** For *Ayat-Ayat Untuk Bumi* (306 pages), `PDF page = Book page + 18` holds across the entire book.
 
 ### B. Extracting 16:9 website thumbnails from the Canva PDF
-`references/post-posters-and-thumbnails.pdf` contains 4:5 Instagram posters and 16:9 website thumbnails. Page numbers can change when the Canva PDF is re-exported. Locate the landscape page by chapter title and visually confirm the author and artwork before using its image or excerpt. For example, the corrected export has Siti Al-Ayna Mardhiyah's *Takaran Qurani dalam Konsumsi Sehari-hari* on page 30 and Lathifah Khairunnisa's chapter on page 31.
+Keep `references/post-posters-and-thumbnails.pdf` intact. It contains both 4:5 Instagram posters and 16:9 website thumbnails, and `pdftoppm` can render a selected page directly. Repeat the lookup on each new Canva export because page numbers can change.
 
-At **96 DPI**, `1440 × 810 pt` renders to exact **1920 × 1080** Full HD:
+Search for a distinctive part of the chapter title. `pdftotext` separates pages with form feeds, so `awk` can print the original PDF page numbers for both posters and thumbnails.
 
 ```bash
-# Render the verified landscape page, then convert to WebP
-work_dir=$(mktemp -d)
-mkdir -p references/chapters/thumbnails
-pdftoppm -png -r 96 -f 30 -l 30 references/post-posters-and-thumbnails.pdf "$work_dir/page"
-magick "$work_dir/page-30.png" -quality 90 \
-  references/chapters/thumbnails/23-takaran-qurani-dalam-konsumsi-sehari-hari.webp
+canva_pdf=references/post-posters-and-thumbnails.pdf
+title_fragment='Takaran Qurani'
+pdftotext -layout "$canva_pdf" - |
+  awk -v phrase="$title_fragment" 'BEGIN { RS = "\f" } index(tolower($0), tolower(phrase)) { print NR }'
 ```
 
-Verify dimensions and inspect visually before linking in frontmatter:
+In the corrected export, this returns pages 8 and 30 for Siti Al-Ayna Mardhiyah's chapter. Check the sizes of the returned pages and pick the 16:9 candidate. If text search yields no match, try a shorter fragment or the author's name, then browse the landscape pages visually if needed.
+
 ```bash
-magick identify -format "%f: %wx%h (%b)\n" references/chapters/thumbnails/*.webp
+for candidate in 8 30; do
+  pdfinfo -f "$candidate" -l "$candidate" "$canva_pdf" | rg '^Page\s+\d+\s+size:'
+done
+```
+
+Page 8 is the `810 × 1012.5 pt` poster. Page 30 is the `1440 × 810 pt` website thumbnail, which renders to **1920 × 1080** at **96 DPI**.
+
+```bash
+page=30 # Replace with the 16:9 page from the current export.
+work_dir=$(mktemp -d)
+pdftoppm -png -r 96 -f "$page" -l "$page" -singlefile "$canva_pdf" "$work_dir/cover"
+```
+
+Open `cover.png` and verify the chapter title, author name, photo, and excerpt together. An earlier export paired Siti's photo with chapter `20`'s title and excerpt. If any of those details conflict with the intended chapter, resolve the mismatch before using the artwork or excerpt.
+
+Save the verified cover using the chapter ID and manifest slug, then check its dimensions before linking it in frontmatter.
+
+```bash
+mkdir -p references/chapters/thumbnails
+thumbnail=references/chapters/thumbnails/23-takaran-qurani-dalam-konsumsi-sehari-hari.webp
+magick "$work_dir/cover.png" -quality 90 "$thumbnail"
+magick identify -format "%f: %wx%h (%b)\n" "$thumbnail"
 ```
 
 ---
