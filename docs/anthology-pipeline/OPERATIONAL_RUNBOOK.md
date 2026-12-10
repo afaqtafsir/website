@@ -18,18 +18,17 @@ bun scripts/import-anthology/split-pdf.ts --chapters 05,23 # selected chapters
 - **Page offset invariant:** For *Ayat-Ayat Untuk Bumi* (306 pages), `PDF page = Book page + 18` holds across the entire book.
 
 ### B. Extracting 16:9 website thumbnails from the Canva PDF
-`references/post-posters-and-thumbnails.pdf` is a 32-page Canva export:
-- Pages `1–18` (`810 × 1012.5 pt`, 4:5 portrait): Instagram posters.
-- Pages `19–32` (`1440 × 810 pt`, 16:9 landscape): Website article thumbnails.
+`references/post-posters-and-thumbnails.pdf` contains 4:5 Instagram posters and 16:9 website thumbnails. Page numbers can change when the Canva PDF is re-exported. Locate the landscape page by chapter title and visually confirm the author and artwork before using its image or excerpt. For example, the corrected export has Siti Al-Ayna Mardhiyah's *Takaran Qurani dalam Konsumsi Sehari-hari* on page 30 and Lathifah Khairunnisa's chapter on page 31.
 
 At **96 DPI**, `1440 × 810 pt` renders to exact **1920 × 1080** Full HD:
 
 ```bash
-# Render specific page range (example: pages 19..32) to PNG, then convert to WebP
-mkdir -p /tmp/thumb-pngs references/chapters/thumbnails
-pdftoppm -png -r 96 -f 19 -l 32 references/post-posters-and-thumbnails.pdf /tmp/thumb-pngs/page
-magick /tmp/thumb-pngs/page-21.png -quality 90 \
-  references/chapters/thumbnails/13-menanam-kesadaran-di-ruang-digital-tafsir-ekologis-media-islam.webp
+# Render the verified landscape page, then convert to WebP
+work_dir=$(mktemp -d)
+mkdir -p references/chapters/thumbnails
+pdftoppm -png -r 96 -f 30 -l 30 references/post-posters-and-thumbnails.pdf "$work_dir/page"
+magick "$work_dir/page-30.png" -quality 90 \
+  references/chapters/thumbnails/23-takaran-qurani-dalam-konsumsi-sehari-hari.webp
 ```
 
 Verify dimensions and inspect visually before linking in frontmatter:
@@ -44,11 +43,17 @@ magick identify -format "%f: %wx%h (%b)\n" references/chapters/thumbnails/*.webp
 For each batch of chapters:
 
 1. **Confirm `authorSlug` in `references/chapters/manifest.json`** against published Sanity authors (`*[_type == "author"]{name, "slug": slug.current}`).
-2. **Render chapter PDF pages to PNGs:**
+2. **Render the chapter and extract a prose first pass.** This example uses the split PDF for chapter `02`.
    ```bash
-   pdf-oxide render --dpi 140 -o /tmp/pages/<id> references/chapters/pdf/<id>-<slug>.pdf
+   chapter_pdf=references/chapters/pdf/02-eksploitasi-alam-dan-kritik-al-quran-terhadap-antroposentrisme.pdf
+   work_dir=$(mktemp -d)
+   pdf-oxide render --dpi 140 -o "$work_dir/pages" "$chapter_pdf"
+   pdftotext -layout "$chapter_pdf" "$work_dir/prose.txt"
+
+   # Optional second view for italics and superscripts, if pdf2md is installed
+   pdf2md --raw --pages "$chapter_pdf" > "$work_dir/inspector.md"
    ```
-3. **Transcribe visually into `references/chapters/md/<id>-<slug>.md`** following [`EXTRACTION_AND_MARKDOWN_SPEC.md`](./EXTRACTION_AND_MARKDOWN_SPEC.md):
+3. **Prepare `references/chapters/md/<id>-<slug>.md`** following the [extraction spec](./EXTRACTION_AND_MARKDOWN_SPEC.md). Compare the draft against every rendered page for omitted lines, reading order, formatting, and footnote anchors.
    - Use `"arabic": "PLACEHOLDER"` in all ```` ```ayat ```` blocks.
    - Use compact core-topic `slug` and exact Canva poster `excerpt`.
    - Link `featuredImage` and `authorAvatar` repo-relative paths.

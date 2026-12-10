@@ -8,7 +8,7 @@ Reusable pipeline for turning a multi-chapter Indonesian anthology PDF (starting
 
 | Document | Scope |
 | --- | --- |
-| [`EXTRACTION_AND_MARKDOWN_SPEC.md`](./EXTRACTION_AND_MARKDOWN_SPEC.md) | Visual PDF extraction rules, YAML frontmatter schema, compact slug & poster excerpt conventions, footnote recalculation, `ayat` blocks (`partial: true`, `۞` stripping), and GFM tables. |
+| [`EXTRACTION_AND_MARKDOWN_SPEC.md`](./EXTRACTION_AND_MARKDOWN_SPEC.md) | First-pass prose extraction and rendered-page review, YAML frontmatter schema, compact slug & poster excerpt conventions, footnote recalculation, `ayat` blocks, and GFM tables. |
 | [`OPERATIONAL_RUNBOOK.md`](./OPERATIONAL_RUNBOOK.md) | Step-by-step batch publishing workflow, Canva thumbnail extraction, safe author avatar & bio updates, Studio review/deploy, and every pitfall/fix discovered while building the pipeline. |
 | [`MUFASSIR_SUMMIT_2026_STATUS.md`](./MUFASSIR_SUMMIT_2026_STATUS.md) | Live handoff snapshot of all 24 chapters, queue order, parsed/uploaded/published states, remaining chapters, and known editorial exceptions. |
 | [`DECISIONS_AND_HISTORY.md`](./DECISIONS_AND_HISTORY.md) | Context log of what was built so far, architectural decision rationales, operational milestones, and commit history. |
@@ -23,7 +23,9 @@ Master PDF (references/ayat-ayat-untuk-bumi.pdf)
   │
   ├─► split-pdf.ts (qpdf) ─────────► Per-chapter PDFs (references/chapters/pdf/)
   │                                        │
-  │                                        └─► pdf-oxide render (PNGs, ground truth)
+  │                                        └─► pdftotext -layout + pdf-oxide render
+  │                                                  │
+  │                                         Review prose against PNGs
   │                                                  │
   │                                                  ▼
   │                                  Intermediate Markdown (references/chapters/md/)
@@ -67,7 +69,7 @@ Master PDF (references/ayat-ayat-untuk-bumi.pdf)
 | --- | --- |
 | `references/ayat-ayat-untuk-bumi.pdf` | Clean, watermark-free 306-page master anthology PDF (`PDF page = Book page + 18`). |
 | `references/form-response.csv` | Contributor submission form responses (first-come, first-served queue, affiliations, bios). |
-| `references/post-posters-and-thumbnails.pdf` | 32-page Canva export: pages 1–18 are 4:5 Instagram posters; pages 19–32 are 16:9 website thumbnails. |
+| `references/post-posters-and-thumbnails.pdf` | Canva export with 4:5 Instagram posters and 16:9 website thumbnails. Page numbers vary between exports. |
 | `references/profile-pictures/` | Author profile photos (`.webp`). |
 | `references/chapters/manifest.json` | 24-chapter metadata (`id`, `part`, `title`, `slug`, `authorSlug`, `bookPages`, `pdfPages`). |
 | `references/chapters/pdf/` | Per-chapter PDFs sliced by `split-pdf.ts`. |

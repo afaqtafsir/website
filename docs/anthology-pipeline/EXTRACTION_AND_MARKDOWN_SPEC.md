@@ -4,23 +4,16 @@ Rules and conventions for converting a split chapter PDF (`references/chapters/p
 
 ---
 
-## 1. Ground-Truth Extraction Rule (Always Use Rendered PNGs)
+## 1. First-Pass Extraction and Page Review
 
-**Never rely on `pdf-oxide text` or PDF text-layer copy/paste as your primary source.** Across *Ayat-Ayat Untuk Bumi*, the PDF text layer exhibits four recurring defects:
+The rendered pages are the source of truth for transcription. Poppler's `pdftotext -layout` gives a first pass for Indonesian prose from these text-based PDFs. If an editable source is available, check it for intact paragraphs and footnotes before extracting from the PDF.
 
-1. **Reversed & detached Arabic:** Right-to-left Arabic glyphs are extracted backwards with detached harakat (e.g., `فسد` extracted as `دسف`). Even worse, some pages in the printed PDF itself contain reversed Arabic (such as book p. 24 and p. 207 fn. 111).
-2. **Dropped lines & scrambled reading order:** Observed in Ch. `02` (p. 13 dropped a full line; p. 21 scrambled line order).
-3. **Dropped reduplication hyphens at line wraps:** Indonesian reduplications (`pantai-pantai`, `langkah-langkah`) lose their hyphen in text extraction.
-4. **Lost formatting:** Italics, bold, superscript footnote anchors, and heading hierarchy are lost or mangled.
+1. Render the chapter with `pdf-oxide render --dpi 140` into a scratch directory. Verify that the PNG count matches `pdfPages[1] - pdfPages[0] + 1` in `manifest.json`. Render a missing page individually with `pdftoppm`. See the [runbook commands](./OPERATIONAL_RUNBOOK.md#2-batch-extraction--publishing-workflow).
+2. Start from `pdftotext -layout` output and compare the draft against **every** rendered page in order. Restore paragraph breaks, headings, and emphasis from the page. Rejoin words broken at line wraps and preserve real hyphens. Check for missing or reordered lines and transcribe any mismatched passages from the render.
+3. Use `pdf2md` from PDF Inspector as an optional second view for italics and superscript footnote anchors. Check both against the rendered page. Its Markdown can flatten paragraphs, merge headings into prose, and join footnote definitions.
+4. Match each original footnote marker and definition to the printed page before renumbering. A draft can pass structural validation when both the marker and its definition are missing. Reconcile against `sourceFootnotes` when the printed range is continuous. Verify verse references and quote boundaries on the page, then use Quran.com for the Arabic as described in section 5.
 
-### Required extraction method
-1. Render the chapter PDF to PNGs in a scratch directory:
-   ```bash
-   pdf-oxide render --dpi 140 -o /tmp/ch-<id> references/chapters/pdf/<id>-<slug>.pdf
-   ```
-   Verify that the rendered PNG count matches `pdfPages[1] - pdfPages[0] + 1` in `manifest.json`. If a page is missing, render it individually with `pdftoppm -png -r 140 -f <p> -l <p>`.
-2. Read **every** rendered PNG page visually in order (`_1.png` .. `_N.png`).
-3. You may optionally run `pdf-oxide text` only as a secondary cross-check for long Latin prose spelling — never for Arabic, footnotes, hyphens, or layout.
+The [extractor comparison](./DECISIONS_AND_HISTORY.md#poppler-first-pass-with-rendered-page-review) records results and limits for this anthology.
 
 ---
 
@@ -54,7 +47,7 @@ authorAvatar: "references/profile-pictures/IMG_8907 - Feliza Melodia Nur Kusumah
 | `chapter` | Yes | Two-digit string (`"01"`..`"24"`), must match `manifest.json` `id`. |
 | `title` | Yes | Exact chapter title (used as article `title` and default `featuredImage.alt`). |
 | `slug` | Yes | Lowercase kebab-case URL slug (`/<slug>`). **Compact to 4–6 core-topic words** by stripping Indonesian connectors (`dan`, `di`, `yang`, `dari`, `dalam`, `sebagai`, `terhadap`, `melalui`, `atas`, `untuk`). Examples: `kerusakan-alam-persoalan-moral-peradaban`, `manajemen-energi-teknologi-era-modern`, `tafsir-ekologis-media-dakwah-digital`. *(Note: `validate.ts` emits a harmless warning when frontmatter `slug` is shorter than `manifest.json`'s filename slug; keep `manifest.json` slugs unchanged so file paths stay stable.)* |
-| `excerpt` | Yes | **Use the exact summary from the Canva poster/thumbnail** (`references/post-posters-and-thumbnails.pdf`, pages 19–32) whenever available, rather than inventing a new one. *(Poster summaries are typically 370–550 chars; Sanity warns softly above 300 chars but allows them.)* |
+| `excerpt` | Yes | **Use the exact summary from the matching Canva poster or thumbnail** in `references/post-posters-and-thumbnails.pdf` whenever available. Verify the chapter title and author because pagination and artwork can change between exports. Sanity warns above 300 characters. |
 | `authorSlug` | Yes | Exact published `slug.current` of an `author` document in Sanity (`"tbd"` only for unassigned drafts that are not ready to import). |
 | `editionSlug` | No | Defaults to `manifest.anthology.editionSlug` (`"mufassir-summit-2026"`). |
 | `categories` | Yes | Array of existing Sanity category slugs: `tafsir-tematik`, `etika-kontemporer`, `epistemologi-ushul`, `perempuan-keadilan`. Always include `"tafsir-tematik"`; add a second category only when clearly central (e.g., `"etika-kontemporer"` for digital media/ethics). |
@@ -99,6 +92,8 @@ Because anthology articles are published independently and out of book order, **
 ## 5. Quranic Verse Blocks (` ```ayat `) & Quran.com Sync
 
 > **Mandatory rule (also in `AGENTS.md`):** Never hand-transcribe Quranic Arabic or copy garbled Arabic from PDF text layers. Always fetch or verify authoritative Uthmani script from Quran.com API v4 via `scripts/lib/quran-com.ts` / `scripts/import-anthology/sync-ayat.ts`.
+
+PDF extraction can reverse Arabic text or detach diacritics. The printed book also contains reversed Arabic on p. 24 and in footnote 111 on p. 207.
 
 ### Standard full-verse block
 During visual transcription, write `"arabic": "PLACEHOLDER"` so `validate.ts` refuses to pass until `sync-ayat.ts` replaces it with verified Uthmani script:

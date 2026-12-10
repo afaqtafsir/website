@@ -10,9 +10,19 @@ Context log of what was built for the *Ayat-Ayat Untuk Bumi* (**Mufassir Summit 
 - **Decision:** Extract each chapter into a human-readable Markdown + YAML frontmatter file (`references/chapters/md/<id>-<slug>.md`) validated by `remark-parse` + `remark-gfm` before converting to Sanity Portable Text.
 - **Why:** The anthology PDF contains real editorial and typesetting defects (reversed Arabic glyphs, stray footnote superscripts, Zotero CSL-JSON/abstract dumps in footnotes, broken DOIs, split tables, italic bleed after verse translations). An intermediate Markdown layer lets humans and scripts inspect, clean, diff, and re-import idempotently without hand-editing raw Portable Text JSON.
 
-### Visual PNG extraction over PDF text-layer extraction
-- **Decision:** Render split chapter PDFs to PNGs (`pdf-oxide render --dpi 140`) and treat rendered pages as ground truth; use `pdf-oxide text` only as an optional secondary spelling cross-check for Latin prose.
-- **Why:** Across this PDF, text extraction reverses Arabic with detached harakat, drops lines (Ch. `02` p. 13), scrambles reading order (Ch. `02` p. 21), drops Indonesian reduplication hyphens (`pantai-pantai`), and loses italics/superscripts.
+### Poppler first pass with rendered page review
+
+The initial workflow used rendered PNGs for transcription and plain text for spelling checks. Keep the renders as the source of truth and start with Poppler's `pdftotext -layout` for Indonesian prose. Use PDF Inspector's `pdf2md` as a second view for emphasis and superscripts.
+
+On 2026-12-10, the comparison used chapter `02` book pp. 12, 13, and 21 (split PDF pp. 3, 4, and 12). The rendered pages and the reviewed Markdown provided the reference. Chapter `05` book p. 42 (split PDF p. 3) provided a separate check for verse italics and footnotes carried across pages.
+
+| Tool and mode | Findings |
+| --- | --- |
+| [Poppler](https://poppler.freedesktop.org/) 26.01.0, [`pdftotext -layout`](https://github.com/tsdgeos/poppler_mirror/blob/master/utils/pdftotext.1) | Matched the prose on all three sample pages after normalizing whitespace and line-wrap hyphens. Kept the conclusion heading, paragraph indents, and both the footnote marker and definition on p. 12. |
+| [PDF Oxide](https://github.com/yfedoseev/pdf_oxide/releases/tag/v0.3.78) 0.3.78 | Plain text reordered lines on pp. 13 and 21 and merged `sosial-budaya` into `sosialbudaya`. The earlier dropped-line report on p. 13 did not reproduce. Markdown and structured extraction matched normalized prose on pp. 13 and 21, but flattened paragraph boundaries and joined the conclusion heading to body text. Keep using `pdf-oxide render` for page review. |
+| [PDF Inspector](https://github.com/firecrawl/pdf-inspector) 1.27.2, `pdf2md --raw --pages` | Matched 735 whitespace-delimited prose tokens across the three pages after normalizing the formatting and fixing two line-wrap splits. Retained superscript markers and italic verse translation. Flattened body paragraphs, folded the conclusion heading into its first sentence, and joined footnote definitions on chapter `05` p. 42. |
+
+The test covers those sample pages. Full-chapter time savings remain unmeasured. Rendered-page review still catches content that an extractor or the Markdown validator can miss.
 
 ### Authoritative Quran.com API v4 (`uthmani`) with Zod validation
 - **Decision:** Never hand-transcribe Quranic Arabic or copy it from PDF text layers. All ```` ```ayat ```` blocks start with `"arabic": "PLACEHOLDER"` and are populated/verified via `scripts/lib/quran-com.ts` + `scripts/import-anthology/sync-ayat.ts` against Quran.com API v4, cached in `references/chapters/.quran-cache.json`.
@@ -31,7 +41,7 @@ Context log of what was built for the *Ayat-Ayat Untuk Bumi* (**Mufassir Summit 
 - **Why:** Eliminates long-lived local write tokens, avoids a Sanity CLI stdin (`-`) bug that silently imported `0` documents (`44f0a22`), and unlocks Sanity's native `_sanityAsset: "image@file://..."` upload with `pathToFileURL` percent-encoding and SHA-1 deduplication (`4251e2f`). Author avatar updates fetch and spread full published `author` docs so `--replace` never drops `name`, `affiliation`, or `bio`, and skip already-uploaded avatars unless `--overwrite-avatars` is passed.
 
 ### Compact core-topic slugs & Canva poster excerpts
-- **Decision:** Use the exact editorial summaries already written on the Canva posters (`references/post-posters-and-thumbnails.pdf`, pages 19–32) for `excerpt`, and shorten URL `slug`s to 4–6 core-topic words (dropping Indonesian connectors like `dan`, `di`, `sebagai`, `terhadap`) to match the first two published articles (`kerusakan-alam-persoalan-moral-peradaban`, `manajemen-energi-teknologi-era-modern`).
+- **Decision:** Use the exact editorial summaries on the matching Canva artwork (`references/post-posters-and-thumbnails.pdf`) for `excerpt`, and shorten URL `slug`s to 4–6 core-topic words (dropping Indonesian connectors like `dan`, `di`, `sebagai`, `terhadap`) to match the first two published articles (`kerusakan-alam-persoalan-moral-peradaban`, `manajemen-energi-teknologi-era-modern`).
 
 ---
 
