@@ -1,10 +1,10 @@
 # Mufassir Summit 2026 Anthology — Handoff Status
 
-Snapshot of *Ayat-Ayat Untuk Bumi: Membaca Krisis Ekologi Melalui Al-Quran* (`edition-mufassir-summit-2026`, slug `mufassir-summit-2026`) as of **2026-12-10 (WIB)**.
+Snapshot of *Ayat-Ayat Untuk Bumi: Membaca Krisis Ekologi Melalui Al-Quran* (`edition-mufassir-summit-2026`, slug `mufassir-summit-2026`) as of **2026-12-11 (WIB)**.
 
 - **Master PDF:** `references/ayat-ayat-untuk-bumi.pdf` (306 pages, watermark-free, constant offset `PDF page = Book page + 18`).
 - **Split PDFs:** All 24 chapters sliced in `references/chapters/pdf/`.
-- All 24 chapters have local Markdown. `production` has 8 published articles, 9 more are ready to import, 5 need website covers, and 2 need confirmed authors and artwork.
+- All 24 chapters have local Markdown. In `production`, 8 articles are published and 9 are scheduled for noon WIB from December 11 to 15. Five chapters need website covers, and two need confirmed authors and artwork.
 - **Author bios in Sanity (`production` & `staging`):** `22 / 25` published. Only the 3 contributors who have not submitted the form yet have empty bios: **Imam Nurhidayat**, **M. Fauzan Almurtadho**, and **Muhammad Fitrah Khairunnas**.
 - **Queue ordering:** First-come, first-served based on `references/form-response.csv` timestamps.
 
@@ -33,15 +33,15 @@ The contributor form had overlapping claims involving chapters `05` and `20`. Bo
 | 6 | `23` | Siti Al-Ayna Mardhiyah (`siti-al-ayna-mardhiyah`) | 241–251 | **Published (`prod`)** | `takaran-qurani-konsumsi-sehari-hari` | Published Dec 10 with thumb & avatar. Corrected Canva cover and excerpt on PDF p. 30. The approved cover spells her name Siti Alayna Mardiah. |
 | 7 | `18` | Syifa Aulia (`syifa-aulia`) | 189–202 | **Published (`staging` + `prod`)** | `etika-konservasi-air-ketahanan-pangan` | Thumb & avatar live; `21:30` marked `partial: true`. |
 | 8 | `05` | Lathifah Khairunnisa (`lathifah-khairunnisa`) | 40–51 | **Published (`prod`)** | `diskursus-ekologi-tafsir-klasik-kontemporer` | Published Dec 10 with thumb & avatar. Cover and excerpt on PDF p. 31 in the corrected export. |
-| 9 | `10` | Deshinta Ariyanti (`deshinta-ariyanti`) | 99–110 | **Validated `.md` (ready to import)** | `kearifan-lokal-puisi-film-semesta` | Thumb & avatar linked; poster excerpt applied; `0 errors`. |
-| 10 | `16` | Aida Samrotul Puadah, S.Ag. (`aida-samrotul-puadah`) | 169–179 | **Validated `.md` (ready to import)** | `urbanisasi-krisis-kota-tafsir-sosial` | Thumb & avatar linked; poster excerpt applied; `16:90` `۞` stripped. |
-| 11 | `14` | Nasywa Fadila Hanifa (`nasywa-fadila-hanifa`) | 150–158 | **Validated `.md` (ready to import)** | `tradisi-sasi-pelestarian-alam` | Thumb & avatar linked; Zotero JSON/abstract dumps trimmed in `[^3]` & `[^6]`; `6:141` `۞` stripped. |
-| 12 | `21` | Winda Nadia Putri Noer Latief (`winda-nadia-putri-noer-latief`) | 223–233 | **Validated `.md` (ready to import)** | `perubahan-iklim-krisis-ekologi-kontemporer` | Thumb & avatar linked; poster excerpt applied; `0 errors`. |
-| 13 | `15` | Nurul Fahdilah (`nurul-fahdilah`) | 159–168 | **Validated `.md` (ready to import)** | `maqashid-syariah-perlindungan-lingkungan` | Thumb & avatar linked; broken DOI (`[^2]`), placeholder publisher (`[^1]`), title spacing (`[^6]`), and duplicate pages (`[^22]`) cleaned. |
-| 14 | `02` | Jamil Burhanuddin (`jamil-burhanuddin`) | 10–21 | **Validated `.md` (ready to import)** | `eksploitasi-alam-kritik-antroposentrisme` | Thumb & avatar linked; 0 standalone `ayat` blocks (8 inline citations matching printed layout). |
-| 15 | `06` | Imtiyaz Zahirah (`imtiyaz-zahirah`) | 52–65 | **Validated `.md` (ready to import)** | `tafsir-ekologis-antroposentrisme-ekoteosentrisme` | Cover and excerpt from Canva PDF p. 38. Avatar linked, production dry-run passed. |
-| 16 | `01` | Nur Aulia Saffanatul Husna (`nur-aulia-saffanatul-husna`) | 2–9 | **Validated `.md` (ready to import)** | `ekoteologi-relasi-manusia-alam` | Cover and excerpt from Canva PDF p. 39. Avatar linked, production dry-run passed. On book p. 8, assigned the Nasr citation to source fn. 69 and rejoined the split Rohman–Kholid citation as source fn. 70. |
-| 17 | `09` | Sonia Mala Hayati (`sonia-mala-hayati`) | 88–98 | **Validated `.md` (ready to import)** | `budaya-sastra-film-kesadaran-ekologis` | Cover and excerpt from Canva PDF p. 40. Avatar linked, production dry-run passed. Repaired the Islamweb citation in source fn. 15. |
+| 9 | `10` | Deshinta Ariyanti (`deshinta-ariyanti`) | 99–110 | **Scheduled (`prod`), Dec 11** | `kearifan-lokal-puisi-film-semesta` | Thumb & avatar linked; poster excerpt applied; `0 errors`. |
+| 10 | `16` | Aida Samrotul Puadah, S.Ag. (`aida-samrotul-puadah`) | 169–179 | **Scheduled (`prod`), Dec 11** | `urbanisasi-krisis-kota-tafsir-sosial` | Thumb & avatar linked; poster excerpt applied; `16:90` `۞` stripped. |
+| 11 | `14` | Nasywa Fadila Hanifa (`nasywa-fadila-hanifa`) | 150–158 | **Scheduled (`prod`), Dec 12** | `tradisi-sasi-pelestarian-alam` | Thumb & avatar linked; Zotero JSON/abstract dumps trimmed in `[^3]` & `[^6]`; `6:141` `۞` stripped. |
+| 12 | `21` | Winda Nadia Putri Noer Latief (`winda-nadia-putri-noer-latief`) | 223–233 | **Scheduled (`prod`), Dec 12** | `perubahan-iklim-krisis-ekologi-kontemporer` | Thumb & avatar linked; poster excerpt applied; `0 errors`. |
+| 13 | `15` | Nurul Fahdilah (`nurul-fahdilah`) | 159–168 | **Scheduled (`prod`), Dec 13** | `maqashid-syariah-perlindungan-lingkungan` | Thumb & avatar linked; broken DOI (`[^2]`), placeholder publisher (`[^1]`), title spacing (`[^6]`), and duplicate pages (`[^22]`) cleaned. |
+| 14 | `02` | Jamil Burhanuddin (`jamil-burhanuddin`) | 10–21 | **Scheduled (`prod`), Dec 13** | `eksploitasi-alam-kritik-antroposentrisme` | Thumb & avatar linked; 0 standalone `ayat` blocks (8 inline citations matching printed layout). |
+| 15 | `06` | Imtiyaz Zahirah (`imtiyaz-zahirah`) | 52–65 | **Scheduled (`prod`), Dec 14** | `tafsir-ekologis-antroposentrisme-ekoteosentrisme` | Cover and excerpt from Canva PDF p. 38. Avatar linked. |
+| 16 | `01` | Nur Aulia Saffanatul Husna (`nur-aulia-saffanatul-husna`) | 2–9 | **Scheduled (`prod`), Dec 14** | `ekoteologi-relasi-manusia-alam` | Cover and excerpt from Canva PDF p. 39. Avatar linked. On book p. 8, assigned the Nasr citation to source fn. 69 and rejoined the split Rohman–Kholid citation as source fn. 70. |
+| 17 | `09` | Sonia Mala Hayati (`sonia-mala-hayati`) | 88–98 | **Scheduled (`prod`), Dec 15** | `budaya-sastra-film-kesadaran-ekologis` | Cover and excerpt from Canva PDF p. 40. Avatar linked. Repaired the Islamweb citation in source fn. 15. |
 | 18 | `20` | Arifa Nuril Kaunaini (`arifa-nuril-kaunaini`) | 214–222 | **Validated `.md`, needs cover** | `konsumsi-israf-sampah-plastik` | Avatar linked. Excerpt from the correct portrait poster (Canva PDF p. 41). Replace the local landscape WebP, which shows Siti's name and photo. |
 | 19 | `17` | Khansa Mujahidah Syafaruddin (`khansa-mujahidah-syafaruddin`) | 180–188 | **Validated `.md`, needs cover** | `kearifan-lokal-nusantara-tafsir-ekologis` | Avatar linked. Excerpt from the portrait poster (Canva PDF p. 43). |
 | 20 | `08` | Yopi Gustian Abdillah (`yopi-gustian-abdillah`) | 78–87 | **Validated `.md`, needs cover** | `green-campus-transformasi-ekologis` | Avatar linked. Excerpt from the portrait poster (Canva PDF p. 45), which uses a silhouette. |
@@ -54,17 +54,15 @@ The contributor form had overlapping claims involving chapters `05` and `20`. Bo
 
 ## Immediate Next Actions
 
-1. **Ready to import in queue order:**
-   ```bash
-   # Queue #9 & #10 (Deshinta & Aida)
-   bun scripts/import-anthology/import.ts --chapters 10,16 --dataset production
+1. The nine **Scheduled Drafts** publish to Sanity `production` at **12:00 WIB (05:00 UTC)**. After each batch is published in Sanity, trigger the website rebuild from the Production Studio **Deploy** tab. [Publishing workflow](../editorial-and-publishing-workflow.md)
 
-   # Queue #11–#14 (Nasywa, Winda, Nurul, Jamil)
-   bun scripts/import-anthology/import.ts --chapters 14,21,15,02 --dataset production
-
-   # Queue #15–#17 (Imtiyaz, Nur Aulia, Sonia)
-   bun scripts/import-anthology/import.ts --chapters 06,01,09 --dataset production
-   ```
+   | Date (WIB) | Chapters |
+   | --- | --- |
+   | Dec 11 | `10`, `16` |
+   | Dec 12 | `14`, `21` |
+   | Dec 13 | `15`, `02` |
+   | Dec 14 | `06`, `01` |
+   | Dec 15 | `09` |
 2. Export matching landscape covers for `20`, `17`, `08`, `04`, and `24`. The current export repeats Ch. `02` artwork on pages 42, 44, 46, 48, and 50. Locate replacements using the [Canva lookup in the runbook](./OPERATIONAL_RUNBOOK.md#b-extracting-169-website-thumbnails-from-the-canva-pdf).
 3. Confirm the authors of `07` and `12` when their form responses arrive. Update the manifest and Markdown author slugs, sync the author profiles in Sanity, and prepare the artwork and final excerpts.
 4. Redeploy Sanity Studio (`studio/`) so the new **Penulis per Edisi** sidebar view appears on `studio.afaqtafsir.id`.
