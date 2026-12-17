@@ -1,9 +1,10 @@
 ---
-import SanityImage from "../sanity/SanityImage.astro";
+import { getPublicationDate } from "../../utils/publication-date";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
 } from "../../utils/reading-time";
+import SanityImage from "../sanity/SanityImage.astro";
 
 interface Props {
 	article: any;
@@ -38,16 +39,7 @@ const categoryLabel = category.label ?? category.title ?? "Tafsir Tematik";
 const primaryAuthor = article.authors?.[0];
 const slug = article.slug;
 const href = `/${slug}`;
-
-function formatDate(date: Date | string | null | undefined): string {
-	if (!date) return "18 Agustus 2026";
-	const d = typeof date === "string" ? new Date(date) : date;
-	return d.toLocaleDateString("id-ID", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
-}
+const publicationDate = getPublicationDate(article.publishedAt);
 
 const authorLink = primaryAuthor?.slug ? `/penulis/${primaryAuthor.slug}` : null;
 const authorName = primaryAuthor?.name || authorFallback;
@@ -103,8 +95,12 @@ const thumbAlt = featuredImage?.alt || article.title;
         ) : (
           <span class="meta-author">{authorName}</span>
         )}
-        <span class="meta-sep">•</span>
-        <time class="meta-date">{formatDate(article.publishedAt)}</time>
+        {publicationDate && (
+          <>
+            <span class="meta-sep">•</span>
+            <time class="meta-date" datetime={publicationDate.datetime}>{publicationDate.label}</time>
+          </>
+        )}
         <span class="meta-sep">•</span>
         <span class="meta-reading-time">⏱ {readingTime}</span>
       </div>
@@ -171,8 +167,12 @@ const thumbAlt = featuredImage?.alt || article.title;
         <a href={href}>{article.title}</a>
       </h4>
       <div class="card-meta-mini">
-        <time>{formatDate(article.publishedAt)}</time>
-        <span class="meta-sep">•</span>
+        {publicationDate && (
+          <>
+            <time datetime={publicationDate.datetime}>{publicationDate.label}</time>
+            <span class="meta-sep">•</span>
+          </>
+        )}
         <span>{readingTimeShort}</span>
       </div>
     </div>

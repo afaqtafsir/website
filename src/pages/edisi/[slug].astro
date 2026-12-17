@@ -6,6 +6,7 @@ import { ALL_EDITIONS_QUERY } from "../../sanity/queries";
 import { getArticleList, getSiteSettings } from "../../sanity/site-data";
 import type { ALL_EDITIONS_QUERY_RESULT } from "../../sanity/types";
 import { getReadingTimeFromWordCount } from "../../utils/reading-time";
+import { getPublicationDate } from "../../utils/publication-date";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
 export async function getStaticPaths() {
@@ -52,16 +53,6 @@ const partnerLogos = (edition.partnerLogos ?? []).filter((logo) =>
 const contributors = (edition.contributors ?? []).filter((person) =>
 	Boolean(person?.name),
 );
-
-function formatIndonesianDate(date: string | null | undefined) {
-	if (!date) return "";
-	return new Date(date).toLocaleDateString("id-ID", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-		timeZone: "Asia/Jakarta",
-	});
-}
 ---
 
 <Base
@@ -267,6 +258,7 @@ function formatIndonesianDate(date: string | null | undefined) {
 							const authorName = primaryAuthor?.name || "Redaksi Afaq Tafsir";
 							const authorAff = primaryAuthor?.affiliation || "";
 							const readingMinutes = getReadingTimeFromWordCount(article.wordCount);
+							const publicationDate = getPublicationDate(article.publishedAt);
 							return (
 								<article
 									class="edition-article-card"
@@ -311,8 +303,12 @@ function formatIndonesianDate(date: string | null | undefined) {
 										</div>
 
 										<div class="card-footer-meta">
-											<time>{formatIndonesianDate(article.publishedAt)}</time>
-											<span class="meta-sep">•</span>
+											{publicationDate && (
+												<>
+													<time datetime={publicationDate.datetime}>{publicationDate.label}</time>
+													<span class="meta-sep">•</span>
+												</>
+											)}
 											<span>⏱ {readingMinutes} mnt baca</span>
 										</div>
 									</div>

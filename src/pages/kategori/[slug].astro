@@ -4,6 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { sanityClient } from "../../sanity/client";
 import { ALL_CATEGORIES_QUERY } from "../../sanity/queries";
 import { getArticleList } from "../../sanity/site-data";
+import { getPublicationDate } from "../../utils/publication-date";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
@@ -32,15 +33,6 @@ const articles = (await getArticleList()).filter((article) =>
 	article.categories?.some((category) => category?._id === term._id),
 );
 
-function formatIndonesianDate(date: Date | string | null | undefined) {
-	if (!date) return "18 Agustus 2026";
-	const d = typeof date === "string" ? new Date(date) : date;
-	return d.toLocaleDateString("id-ID", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
-}
 ---
 
 <Base title={`Kajian Kategori: ${term.title}`} description={`Kumpulan artikel dan kajian tafsir dalam kategori ${term.title} di Afaq Tafsir.`}>
@@ -63,6 +55,7 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 						const primaryAuthor = article.authors?.[0];
 						const authorName = primaryAuthor?.name || "Redaksi";
 						const authorSlug = primaryAuthor?.slug;
+						const publicationDate = getPublicationDate(article.publishedAt);
 						return (
 							<article class="archive-card">
 								<a href={`/${article.slug}`} class="card-img-link">
@@ -97,8 +90,12 @@ function formatIndonesianDate(date: Date | string | null | undefined) {
 										) : (
 											<span class="meta-author">{authorName}</span>
 										)}
-										<span class="meta-sep">•</span>
-										<time class="meta-date">{formatIndonesianDate(article.publishedAt)}</time>
+										{publicationDate && (
+											<>
+												<span class="meta-sep">•</span>
+												<time class="meta-date" datetime={publicationDate.datetime}>{publicationDate.label}</time>
+											</>
+										)}
 										<span class="meta-sep">•</span>
 										<span class="meta-reading-time">{formatReadingTime(getReadingTimeFromWordCount(article.wordCount), { short: true })}</span>
 									</div>

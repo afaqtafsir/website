@@ -4,6 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { sanityClient } from "../../sanity/client";
 import { ALL_AUTHORS_QUERY } from "../../sanity/queries";
 import { getArticleList, getSiteSettings } from "../../sanity/site-data";
+import { getPublicationDate } from "../../utils/publication-date";
 import {
 	formatReadingTime,
 	getReadingTimeFromWordCount,
@@ -38,16 +39,6 @@ const articles = allArticles.filter((article) =>
 );
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
-
-function formatIndonesianDate(date: Date | string | null | undefined) {
-	if (!date) return "18 Agustus 2026";
-	const d = typeof date === "string" ? new Date(date) : date;
-	return d.toLocaleDateString("id-ID", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
-}
 
 function getInitials(name: string) {
 	const parts = name
@@ -143,6 +134,7 @@ function getInitials(name: string) {
 				<div class="archive-grid">
 					{articles.map((article) => {
 						const primaryCategory = article.categories?.[0] || { title: "Tafsir Tematik", slug: "tafsir-tematik" };
+						const publicationDate = getPublicationDate(article.publishedAt);
 						const tags = article.tags ?? [];
 
 						return (
@@ -183,10 +175,12 @@ function getInitials(name: string) {
 									)}
 
 									<div class="card-footer-meta">
-										<time class="meta-date" datetime={article.publishedAt ? new Date(article.publishedAt).toISOString() : ""}>
-											{formatIndonesianDate(article.publishedAt)}
-										</time>
-										<span class="meta-dot" aria-hidden="true">•</span>
+										{publicationDate && (
+											<>
+												<time class="meta-date" datetime={publicationDate.datetime}>{publicationDate.label}</time>
+												<span class="meta-dot" aria-hidden="true">•</span>
+											</>
+										)}
 										<span class="meta-reading-time">{formatReadingTime(getReadingTimeFromWordCount(article.wordCount))}</span>
 									</div>
 								</div>

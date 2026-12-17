@@ -11,6 +11,7 @@ import {
 	getSiteSettings,
 } from "../sanity/site-data";
 import type { ALL_ARTICLES_QUERY_RESULT } from "../sanity/types";
+import { getPublicationDate } from "../utils/publication-date";
 import {
 	formatReadingTime,
 	getReadingTime,
@@ -57,15 +58,7 @@ if (!article && !page) {
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
 
-function formatIndonesianDate(date: Date | string | null | undefined) {
-	if (!date) return "18 Agustus 2026";
-	const d = typeof date === "string" ? new Date(date) : date;
-	return d.toLocaleDateString("id-ID", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
-}
+const publicationDate = getPublicationDate(article?.publishedAt);
 
 let featuredImageUrl: string | undefined;
 let categories: Array<{ title: string; slug: string }> = [];
@@ -125,7 +118,7 @@ if (article) {
 		description={article.excerpt}
 		image={featuredImageUrl}
 		type="article"
-		publishedTime={article.publishedAt ? new Date(article.publishedAt).toISOString() : null}
+		publishedTime={publicationDate?.datetime}
 		modifiedTime={article._updatedAt || null}
 		author={authorName}
 	>
@@ -169,8 +162,12 @@ if (article) {
 							<span class="byline-name">{authorName}</span>
 						)}
 					</div>
-					<span class="byline-dot">•</span>
-					<time class="byline-date">{formatIndonesianDate(article.publishedAt)}</time>
+					{publicationDate && (
+						<>
+							<span class="byline-dot">•</span>
+							<time class="byline-date" datetime={publicationDate.datetime}>{publicationDate.label}</time>
+						</>
+					)}
 					<span class="byline-dot">•</span>
 					<span class="byline-read-time">⏱ {formatReadingTime(getReadingTime(article.body))}</span>
 				</div>
@@ -302,6 +299,7 @@ if (article) {
 						</div>
 						<div class="related-grid">
 							{relatedArticles.map((rel) => {
+								const publicationDate = getPublicationDate(rel.publishedAt);
 								const relCat = rel.categories?.[0] || { title: "Tafsir Tematik", slug: "tafsir-tematik" };
 								return (
 									<article class="related-card">
@@ -327,8 +325,12 @@ if (article) {
 												<a href={`/${rel.slug}`}>{rel.title}</a>
 											</h4>
 											<div class="card-meta">
-												<time class="related-date">{formatIndonesianDate(rel.publishedAt)}</time>
-												<span class="meta-sep">•</span>
+												{publicationDate && (
+													<>
+														<time class="related-date" datetime={publicationDate.datetime}>{publicationDate.label}</time>
+														<span class="meta-sep">•</span>
+													</>
+												)}
 												<span class="related-time">{formatReadingTime(getReadingTimeFromWordCount(rel.wordCount), { short: true })}</span>
 											</div>
 										</div>

@@ -3,6 +3,7 @@ import type {
 	ALL_ARTICLES_QUERY_RESULT,
 	FEATURED_EDITION_QUERY_RESULT,
 } from "../../sanity/types";
+import { getPublicationDate } from "../../utils/publication-date";
 import { getReadingTimeFromWordCount } from "../../utils/reading-time";
 import SanityImage from "../sanity/SanityImage.astro";
 
@@ -25,16 +26,6 @@ const progressPct =
 const partnerLogos = (edition.partnerLogos ?? []).filter((logo) =>
 	Boolean(logo?.asset),
 );
-
-function formatIndonesianDate(date: string | null | undefined) {
-	if (!date) return "";
-	return new Date(date).toLocaleDateString("id-ID", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-		timeZone: "Asia/Jakarta",
-	});
-}
 ---
 
 <section
@@ -146,6 +137,7 @@ function formatIndonesianDate(date: string | null | undefined) {
 					const primaryAuthor = article.authors?.[0];
 					const authorName = primaryAuthor?.name || "Redaksi Afaq Tafsir";
 					const readingMinutes = getReadingTimeFromWordCount(article.wordCount);
+					const publicationDate = getPublicationDate(article.publishedAt);
 					return (
 						<article class="edition-mini-card">
 							<a href={href} class="mini-thumb-link" aria-label={article.title}>
@@ -182,8 +174,12 @@ function formatIndonesianDate(date: string | null | undefined) {
 										) : (
 											<span class="mini-author">{authorName}</span>
 										)}
-									<span class="meta-sep">•</span>
-									<time>{formatIndonesianDate(article.publishedAt)}</time>
+									{publicationDate && (
+										<>
+											<span class="meta-sep">•</span>
+											<time datetime={publicationDate.datetime}>{publicationDate.label}</time>
+										</>
+									)}
 									<span class="meta-sep">•</span>
 									<span>{readingMinutes} mnt</span>
 								</div>
