@@ -1,12 +1,13 @@
 # Anthology Pipeline Operational Runbook
 
-Day-to-day procedures, safety invariants, and troubleshooting notes accumulated while building and operating the *Ayat-Ayat Untuk Bumi* (**Mufassir Summit 2026**) import pipeline.
+Day-to-day procedures, safety invariants, and troubleshooting notes accumulated while building and operating the _Ayat-Ayat Untuk Bumi_ (**Mufassir Summit 2026**) import pipeline.
 
 ---
 
 ## 1. Preparing Source Assets
 
 ### A. Splitting the master anthology PDF
+
 When the master PDF (`references/ayat-ayat-untuk-bumi.pdf`) is updated or new chapters are added to `references/chapters/manifest.json`:
 
 ```bash
@@ -15,9 +16,10 @@ bun scripts/import-anthology/split-pdf.ts --chapters 05,23 # selected chapters
 ```
 
 - Uses `qpdf` for lossless page-range slicing (`pdfPages` in `manifest.json`).
-- **Page offset invariant:** For *Ayat-Ayat Untuk Bumi* (306 pages), `PDF page = Book page + 18` holds across the entire book.
+- **Page offset invariant:** For _Ayat-Ayat Untuk Bumi_ (306 pages), `PDF page = Book page + 18` holds across the entire book.
 
 ### B. Extracting 16:9 website thumbnails from the Canva PDF
+
 Keep `references/post-posters-and-thumbnails.pdf` intact. It contains both 4:5 Instagram posters and 16:9 website thumbnails, and `pdftoppm` can render a selected page directly. Repeat the lookup on each new Canva export because page numbers can change.
 
 Search for a distinctive part of the chapter title. `pdftotext` separates pages with form feeds, so `awk` can print the original PDF page numbers for both posters and thumbnails.
@@ -64,6 +66,7 @@ For each batch of chapters:
 
 1. **Confirm `authorSlug` in `references/chapters/manifest.json`** against published Sanity authors (`*[_type == "author"]{name, "slug": slug.current}`).
 2. **Render the chapter and extract a prose first pass.** This example uses the split PDF for chapter `02`.
+
    ```bash
    chapter_pdf=references/chapters/pdf/02-eksploitasi-alam-dan-kritik-al-quran-terhadap-antroposentrisme.pdf
    work_dir=$(mktemp -d)
@@ -74,26 +77,32 @@ For each batch of chapters:
    pdf2md --raw --pages "$chapter_pdf" > "$work_dir/inspector.md"
    ```
 3. **Prepare `references/chapters/md/<id>-<slug>.md`** following the [extraction spec](./EXTRACTION_AND_MARKDOWN_SPEC.md). Compare the draft against every rendered page for omitted lines, reading order, formatting, and footnote anchors.
-   - Use `"arabic": "PLACEHOLDER"` in all ```` ```ayat ```` blocks.
+   - Use `"arabic": "PLACEHOLDER"` in all ` ```ayat ` blocks.
    - Use compact core-topic `slug` and exact Canva poster `excerpt`.
    - Link `featuredImage` and `authorAvatar` repo-relative paths.
 4. **Sync and verify Quranic Arabic:**
+
    ```bash
    bun scripts/import-anthology/sync-ayat.ts --chapters <ids>
    # If any chapter has partial-ayah quotes, slice from the synced Uthmani text and add "partial": true
    bun scripts/import-anthology/sync-ayat.ts --chapters <ids> --check
    ```
 5. **Validate Markdown & local image paths:**
+
    ```bash
    bun scripts/import-anthology/validate.ts --chapters <ids>
    ```
+
    Expect **0 errors**. Soft warnings for `excerpt > 300 chars` (poster summaries) and compact frontmatter `slug` differing from manifest filename slug are expected.
 6. **Dry-run against the target dataset:**
+
    ```bash
    bun scripts/import-anthology/import.ts --chapters <ids> --dataset production --dry-run
    ```
+
    Confirm every chapter reports `thumb=OK` and the expected `avatar=WILL-UPLOAD` (or `EXISTS(skip)` if already uploaded).
 7. **Import drafts + images:**
+
    ```bash
    # Optional staging test first:
    bun scripts/import-anthology/import.ts --chapters <ids> --dataset staging
@@ -121,15 +130,15 @@ For each batch of chapters:
 
 ## 4. Known Pitfalls & Verified Fixes
 
-| Issue | Root Cause | Resolution |
-| --- | --- | --- |
-| `pdftohtml` fails with *"Copying of text from this document is not allowed"* | PDF permission flags on early copies | Use `qpdf` for slicing and `pdf-oxide render` (or `pdftoppm`) for visual PNG extraction. |
-| `pdf-oxide reorder` rejects partial page list | Requires all 306 pages to be listed | Use `qpdf <src> --pages . <start>-<end> -- <out>` (implemented in `split-pdf.ts`). |
-| `sanity datasets import -d <dataset> --replace -` (stdin) imports `0` documents | Sanity CLI's stdin reader skips/drops piped NDJSON silently | Write NDJSON to a temp file in `os.tmpdir()` and clean up in `finally` (implemented in `import.ts`). |
-| Spaces/parentheses in image filenames (e.g. `IMG_8907 - Feliza Melodia Nur Kusumah.webp`) | Unencoded `file://` URLs break URI parsing | Encode via Node's `pathToFileURL(absPath).href` — `@sanity/import` decodes via `fileURLToPath()` and deduplicates by buffer SHA-1 hash. |
-| Studio browser error: `Content at https://studio.afaqtafsir.id/... may not load or link to file:///` | Drag-and-drop from Linux file managers passes `file:///` URI | Use Studio's **Upload** file picker button (or script `_sanityAsset` import). |
-| Studio browser error: `Loading module ... browserUpload-*.js blocked because of disallowed MIME type ("text/html")` | Open Studio tab cached old JS chunk hashes after a Cloudflare SPA redeploy; missing chunk fell back to `index.html` | Hard reload Studio (`Ctrl+Shift+R`). |
-| `astro check` fails in sandbox with `EROFS` creating `~/.config/astro` | Read-only home config inside terminal sandbox | Run `ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp bun run typecheck`. |
-| `tsc --noEmit` on `scripts/` fails on `Bun.*` or `.ts` imports | `@types/bun` is not installed; scripts use Node APIs and `.ts` import extensions | Keep scripts on Node built-ins (`process.argv`, `node:child_process`, `node:url`) and typecheck with `bunx tsc --ignoreConfig --noEmit --allowImportingTsExtensions --target es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck --types node <files>`. |
-| `sanity login` / `sync-ayat.ts` / `import.ts` / `studio:typegen` fail in sandbox | Require host `~/.config/sanity` credentials or outbound network access | Run those specific commands outside the sandbox; keep `validate.ts`, `sync-ayat.ts --check` (cached), `tsc`, `biome`, and `astro check` sandboxed. |
-| Verse box padding collapsed or wrong Arabic font | `var(--spacing-7)` was undefined in `tokens.css`; `theme.css` had cyclic `--font-arabic: var(--font-arabic, ...)` and `Base.astro` didn't mount `<Font cssVariable="--font-arabic" />` | Fixed in `f74fa32`; keep Arabic font tokens owned by Astro `<Font>` + `AyatQuoteBlock.astro`. |
+| Issue                                                                                                               | Root Cause                                                                                                                                                                             | Resolution                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pdftohtml` fails with _"Copying of text from this document is not allowed"_                                        | PDF permission flags on early copies                                                                                                                                                   | Use `qpdf` for slicing and `pdf-oxide render` (or `pdftoppm`) for visual PNG extraction.                                                                                                                                                                                      |
+| `pdf-oxide reorder` rejects partial page list                                                                       | Requires all 306 pages to be listed                                                                                                                                                    | Use `qpdf <src> --pages . <start>-<end> -- <out>` (implemented in `split-pdf.ts`).                                                                                                                                                                                            |
+| `sanity datasets import -d <dataset> --replace -` (stdin) imports `0` documents                                     | Sanity CLI's stdin reader skips/drops piped NDJSON silently                                                                                                                            | Write NDJSON to a temp file in `os.tmpdir()` and clean up in `finally` (implemented in `import.ts`).                                                                                                                                                                          |
+| Spaces/parentheses in image filenames (e.g. `IMG_8907 - Feliza Melodia Nur Kusumah.webp`)                           | Unencoded `file://` URLs break URI parsing                                                                                                                                             | Encode via Node's `pathToFileURL(absPath).href` — `@sanity/import` decodes via `fileURLToPath()` and deduplicates by buffer SHA-1 hash.                                                                                                                                       |
+| Studio browser error: `Content at https://studio.afaqtafsir.id/... may not load or link to file:///`                | Drag-and-drop from Linux file managers passes `file:///` URI                                                                                                                           | Use Studio's **Upload** file picker button (or script `_sanityAsset` import).                                                                                                                                                                                                 |
+| Studio browser error: `Loading module ... browserUpload-*.js blocked because of disallowed MIME type ("text/html")` | Open Studio tab cached old JS chunk hashes after a Cloudflare SPA redeploy; missing chunk fell back to `index.html`                                                                    | Hard reload Studio (`Ctrl+Shift+R`).                                                                                                                                                                                                                                          |
+| `astro check` fails in sandbox with `EROFS` creating `~/.config/astro`                                              | Read-only home config inside terminal sandbox                                                                                                                                          | Run `ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp bun run typecheck`.                                                                                                                                                                                                      |
+| `tsc --noEmit` on `scripts/` fails on `Bun.*` or `.ts` imports                                                      | `@types/bun` is not installed; scripts use Node APIs and `.ts` import extensions                                                                                                       | Keep scripts on Node built-ins (`process.argv`, `node:child_process`, `node:url`) and typecheck with `bunx tsc --ignoreConfig --noEmit --allowImportingTsExtensions --target es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck --types node <files>`. |
+| `sanity login` / `sync-ayat.ts` / `import.ts` / `studio:typegen` fail in sandbox                                    | Require host `~/.config/sanity` credentials or outbound network access                                                                                                                 | Run those specific commands outside the sandbox; keep `validate.ts`, `sync-ayat.ts --check` (cached), `tsc`, `biome`, and `astro check` sandboxed.                                                                                                                            |
+| Verse box padding collapsed or wrong Arabic font                                                                    | `var(--spacing-7)` was undefined in `tokens.css`; `theme.css` had cyclic `--font-arabic: var(--font-arabic, ...)` and `Base.astro` didn't mount `<Font cssVariable="--font-arabic" />` | Fixed in `f74fa32`; keep Arabic font tokens owned by Astro `<Font>` + `AyatQuoteBlock.astro`.                                                                                                                                                                                 |

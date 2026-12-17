@@ -32,7 +32,7 @@ const partnerLink = partnerInstagramUrl
 			rel: "noopener noreferrer",
 			title: partnerInstagramHandle
 				? `Instagram ${partnerInstagramHandle}`
-				: partnerShortName ?? undefined,
+				: (partnerShortName ?? undefined),
 		}
 	: {};
 ---

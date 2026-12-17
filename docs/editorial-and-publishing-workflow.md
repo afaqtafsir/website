@@ -15,6 +15,7 @@ To avoid firing a Cloudflare build on every small edit or typo fix:
 - When you are ready for your changes to appear on `afaqtafsir.id`, open the **Deploy** tab in the Production Studio workspace and click **Rebuild Website Sekarang**.
 
 ### Under the hood
+
 - Clicking **Rebuild Website Sekarang** updates the hidden singleton document `_id: "deployTrigger"` (`_type == "deployTrigger"`).
 - A Sanity webhook on the `production` dataset (filtered to `_type == "deployTrigger"`) sends a `POST` request to the Cloudflare Deploy Hook for `afaqtafsir-website`.
 - Cloudflare runs `bun run build` (~15–20 seconds) and deploys the updated static site.
@@ -25,7 +26,7 @@ To avoid firing a Cloudflare build on every small edit or typo fix:
 
 1. In Sanity Studio (**Production** workspace), open **Artikel** → **Create**.
 2. Fill in the **Konten** tab:
-   - **Judul Artikel**, **Slug** (click *Generate*), optional **Subjudul**, and **Ringkasan / Excerpt** (aim for < 300 characters).
+   - **Judul Artikel**, **Slug** (click _Generate_), optional **Subjudul**, and **Ringkasan / Excerpt** (aim for < 300 characters).
    - **Gambar Sampul** with descriptive **Alternative Text** (and optional credit/caption).
    - **Isi Artikel & Kajian**: Portable Text editor supporting headings, blockquotes, inline images, **Kutipan Ayat** (`ayatQuote`), **Catatan Kaki** (`footnote` annotation), and **Superscript** (`sup`).
 3. Fill in the **Metadata & Taksonomi** tab:
@@ -33,7 +34,7 @@ To avoid firing a Cloudflare build on every small edit or typo fix:
    - Leave **Edisi Khusus** empty for regular articles.
 4. Optional — configure homepage placement in the **Penempatan Beranda** tab:
    - **Slot Hero Bento:** `Lead Hero Bento (Utama)` (top-left main slot) or `Secondary Hero Bento (Samping)` (4 side cards).
-   - **Artikel Pilihan (Fokus Tematik):** independent toggle for the *Fokus Tematik* section (an article can be in both Hero Bento and Fokus Tematik).
+   - **Artikel Pilihan (Fokus Tematik):** independent toggle for the _Fokus Tematik_ section (an article can be in both Hero Bento and Fokus Tematik).
 5. Click **Publish**, then trigger a rebuild from the **Deploy** tab when ready.
 
 ---
@@ -43,18 +44,22 @@ To avoid firing a Cloudflare build on every small edit or typo fix:
 Special editions (such as **Mufassir Summit 2026**) are managed as **`edition`** documents in the same `production` dataset — not a separate dataset.
 
 ### Adding an article to an existing Special Edition
-1. Go to **Artikel** (not *Edisi Khusus*) and create a regular article.
+
+1. Go to **Artikel** (not _Edisi Khusus_) and create a regular article.
 2. Select the writer in **Penulis**. (All Mufassir Summit 2026 contributors are already in the picker; once an author has at least one published article, they automatically appear in `/penulis`.)
 3. Under **Metadata & Taksonomi → Edisi Khusus**, select the edition (e.g., **Mufassir Summit 2026**).
 4. Click **Publish**, then run **Deploy → Rebuild Website Sekarang**.
 
 What happens automatically on rebuild:
+
 - The article is served at the unified URL `/<article-slug>` (with an edition pill, colophon card, same-edition related articles, Pagefind indexing, RSS inclusion, and D1 view tracking).
 - The edition hub `/edisi/<edition-slug>` updates its published count, progress bar (`X/25`), and article grid.
 - The homepage spotlight updates its progress bar and 3-article preview strip.
 
 ### Managing or launching a Special Edition
+
 Open **Edisi Khusus** in Studio to:
+
 - Update edition metadata (title, theme quote, anthology title, description, colophon, schedule, cadence, target article count, campus count, partner logos, Instagram handle/URL, editors, and contributors list).
 - Toggle **Tampilkan Spotlight di Beranda** (`isFeaturedOnHome`) to show or hide the edition spotlight card at the top of the homepage.
 - Create a brand-new `edition` document for future collaborations — its static page will automatically be generated at `/edisi/<new-slug>` on the next build.
@@ -85,6 +90,7 @@ Note: The **Deploy** tab is only mounted on the **Production** workspace and onl
 ## 6. Developer Maintenance Notes
 
 ### After changing schemas or GROQ queries
+
 Whenever you edit `studio/src/schemaTypes/**` or `src/sanity/queries.ts`, regenerate types:
 
 ```bash
@@ -100,9 +106,10 @@ bun run build
 ```
 
 ### Cloudflare Workers Builds split (`website` vs. `studio`)
+
 Both Workers connect to the same GitHub repository with isolated build triggers:
 
-| Worker | Root directory | Include watch paths | Exclude watch paths | Build command |
-| --- | --- | --- | --- | --- |
-| `afaqtafsir-website` | `/` | `*` | `studio/*` | `bun run build` |
-| `afaqtafsir-studio` | `/studio/` | `studio/*` | *(empty)* | `bun run build` |
+| Worker               | Root directory | Include watch paths | Exclude watch paths | Build command   |
+| -------------------- | -------------- | ------------------- | ------------------- | --------------- |
+| `afaqtafsir-website` | `/`            | `*`                 | `studio/*`          | `bun run build` |
+| `afaqtafsir-studio`  | `/studio/`     | `studio/*`          | _(empty)_           | `bun run build` |

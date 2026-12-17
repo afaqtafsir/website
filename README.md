@@ -1,6 +1,6 @@
 # Afaq Tafsir (`afaqtafsir.id`)
 
-Digital journal for Qur'anic exegesis (*tafsir*) and contemporary Islamic thought, built with **Astro** (static-first on Cloudflare Workers), **Sanity CMS** (standalone Studio in `studio/`), and **Pagefind** static full-text search.
+Digital journal for Qur'anic exegesis (_tafsir_) and contemporary Islamic thought, built with **Astro** (static-first on Cloudflare Workers), **Sanity CMS** (standalone Studio in `studio/`), and **Pagefind** static full-text search.
 
 ## Architecture
 
@@ -14,18 +14,21 @@ Digital journal for Qur'anic exegesis (*tafsir*) and contemporary Islamic though
 ## Local Development
 
 ### Astro Blog
+
 ```bash
 bun install
 bun run dev
 ```
 
 To develop or preview against the Sanity `staging` dataset locally:
+
 ```bash
 bun run dev:staging      # dev server using staging dataset
 bun run preview:staging  # static build + Pagefind + preview using staging dataset
 ```
 
 ### Sanity Studio
+
 ```bash
 bun install --cwd studio
 bun run studio:dev
@@ -33,7 +36,9 @@ bun run studio:dev
 Opens Sanity Studio at `http://localhost:3333` (switch between **Production** and **Staging** workspaces in the top-left menu).
 
 ### Regenerating Sanity Types (TypeGen)
+
 Whenever you change schemas in `studio/src/schemaTypes/` or GROQ queries in `src/sanity/queries.ts`:
+
 ```bash
 bun run studio:typegen
 ```
@@ -61,7 +66,7 @@ Connect this single Git repository to two independent Cloudflare Workers:
    - Root directory: `/studio/`
    - Build watch paths: include `studio/*`
    - Build command: `bun run build`
-   - *(Alternatively, deploy directly to Sanity hosting via `bun run --cwd studio deploy`.)*
+   - _(Alternatively, deploy directly to Sanity hosting via `bun run --cwd studio deploy`.)_
 
 ## Documentation
 

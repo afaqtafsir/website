@@ -26,23 +26,23 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 
 ## Key Files
 
-| Path | Purpose |
-| --- | --- |
-| `astro.config.mjs` | Static Astro config + Cloudflare adapter + fonts |
-| `wrangler.jsonc` | Cloudflare Worker config (`DB` D1 binding for view analytics) |
-| `studio/sanity.config.ts` | Dual-workspace Sanity Studio (`production` + `staging`) |
-| `studio/src/schemaTypes/` | Sanity document & block schemas (`article`, `edition`, `page`, `author`, `category`, `tag`, `siteSettings`, `portableText`, `ayatQuote`) |
-| `src/content.config.ts` | Build-time `sanityBuildData` collection loader (gated on `SANITY_BUILD_DATA`) |
-| `src/sanity/client.ts` | Sanity read client (`PUBLIC_SANITY_DATASET` defaults to `production`) |
-| `src/sanity/site-data.ts` | Shared Sanity read helpers (`getSiteSettings`, `getArticleList`, `getArticleBySlug`) reusing build-cached data in production builds and live reads in dev |
-| `src/sanity/queries.ts` | Typed GROQ queries (`defineQuery`) |
-| `src/sanity/types.ts` | Auto-generated Sanity TypeGen output (do not hand-edit; excluded from Biome) |
-| `src/components/sanity/` | `SanityImage`, `SanityPortableText`, and custom block/mark renderers |
-| `src/layouts/Base.astro` | Base layout, navigation, theme toggle, search trigger |
-| `src/pages/` | Static pages + `/api/views/*` SSR endpoints |
-| `scripts/lib/quran-com.ts` | Reusable Quran.com API v4 Uthmani verse fetcher with Zod validation & local cache |
-| `scripts/import-anthology/` | PDF splitter, Quranic ayat syncer, Markdown AST validator, and Sanity draft importer |
-| `docs/anthology-pipeline/` | Architecture, visual extraction spec, operational runbook, decisions log, and 24-chapter handoff status for Mufassir Summit 2026 |
+| Path                        | Purpose                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `astro.config.mjs`          | Static Astro config + Cloudflare adapter + fonts                                                                                                          |
+| `wrangler.jsonc`            | Cloudflare Worker config (`DB` D1 binding for view analytics)                                                                                             |
+| `studio/sanity.config.ts`   | Dual-workspace Sanity Studio (`production` + `staging`)                                                                                                   |
+| `studio/src/schemaTypes/`   | Sanity document & block schemas (`article`, `edition`, `page`, `author`, `category`, `tag`, `siteSettings`, `portableText`, `ayatQuote`)                  |
+| `src/content.config.ts`     | Build-time `sanityBuildData` collection loader (gated on `SANITY_BUILD_DATA`)                                                                             |
+| `src/sanity/client.ts`      | Sanity read client (`PUBLIC_SANITY_DATASET` defaults to `production`)                                                                                     |
+| `src/sanity/site-data.ts`   | Shared Sanity read helpers (`getSiteSettings`, `getArticleList`, `getArticleBySlug`) reusing build-cached data in production builds and live reads in dev |
+| `src/sanity/queries.ts`     | Typed GROQ queries (`defineQuery`)                                                                                                                        |
+| `src/sanity/types.ts`       | Auto-generated Sanity TypeGen output (do not hand-edit; excluded from Biome)                                                                              |
+| `src/components/sanity/`    | `SanityImage`, `SanityPortableText`, and custom block/mark renderers                                                                                      |
+| `src/layouts/Base.astro`    | Base layout, navigation, theme toggle, search trigger                                                                                                     |
+| `src/pages/`                | Static pages + `/api/views/*` SSR endpoints                                                                                                               |
+| `scripts/lib/quran-com.ts`  | Reusable Quran.com API v4 Uthmani verse fetcher with Zod validation & local cache                                                                         |
+| `scripts/import-anthology/` | PDF splitter, Quranic ayat syncer, Markdown AST validator, and Sanity draft importer                                                                      |
+| `docs/anthology-pipeline/`  | Architecture, visual extraction spec, operational runbook, decisions log, and 24-chapter handoff status for Mufassir Summit 2026                          |
 
 ## Rules & Conventions
 
@@ -54,7 +54,7 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 - **Pagefind:** Keep `data-pagefind-body` on main article/page containers and `data-pagefind-ignore` on chrome (breadcrumbs, badges, author cards, related grids) so search results stay clean.
 - **Author directory (`/penulis`):** Authors with 0 published articles are intentionally filtered out of `/penulis` while still having `/penulis/[slug]` profiles and appearing in Studio pickers.
 - **Special editions (`/edisi/[slug]`):** Editions are managed as `edition` documents in Sanity. Edition articles are regular `article` documents linked via `article.edition` and served at the unified `/[slug]` route.
-- **Mufassir Summit 2026 / Anthology pipeline:** Whenever a task involves the *Mufassir Summit 2026* special edition, *Ayat-Ayat Untuk Bumi* chapters, PDF/thumbnail extraction, author avatar/bio syncing, or Sanity draft imports, read `docs/anthology-pipeline/README.md` and the relevant guides (`EXTRACTION_AND_MARKDOWN_SPEC.md`, `OPERATIONAL_RUNBOOK.md`, `MUFASSIR_SUMMIT_2026_STATUS.md`, `DECISIONS_AND_HISTORY.md`) first before acting.
+- **Mufassir Summit 2026 / Anthology pipeline:** Whenever a task involves the _Mufassir Summit 2026_ special edition, _Ayat-Ayat Untuk Bumi_ chapters, PDF/thumbnail extraction, author avatar/bio syncing, or Sanity draft imports, read `docs/anthology-pipeline/README.md` and the relevant guides (`EXTRACTION_AND_MARKDOWN_SPEC.md`, `OPERATIONAL_RUNBOOK.md`, `MUFASSIR_SUMMIT_2026_STATUS.md`, `DECISIONS_AND_HISTORY.md`) first before acting.
 - **Anthology handoff:** Update `docs/anthology-pipeline/MUFASSIR_SUMMIT_2026_STATUS.md` in the same task whenever chapter readiness, source assets, author assignments or profiles, Sanity status, or editorial blockers change. Record the verified state, the affected datasets for Sanity changes, and any changes to the next actions.
 - **Quranic Arabic (`ayatQuote`):** Never hand-transcribe Quranic Arabic or copy garbled Arabic from PDF text layers. Always fetch or verify authoritative Uthmani script from Quran.com API v4 via `scripts/lib/quran-com.ts` (or `bun scripts/import-anthology/sync-ayat.ts --chapters <ids>` for anthology Markdown imports, `--check` to verify).
 - **Docs:** Current Cloudflare Free-tier limits live in `docs/CLOUDFLARE_RESOURCE_LIMITS_AND_MONITORING.md`. Historical pre-migration EmDash docs are archived under `docs/archive/emdash/`.

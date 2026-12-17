@@ -42,22 +42,22 @@ authorAvatar: "references/profile-pictures/IMG_8907 - Feliza Melodia Nur Kusumah
 
 ### Field rules
 
-| Field | Required | Rules |
-| --- | --- | --- |
-| `chapter` | Yes | Two-digit string (`"01"`..`"24"`), must match `manifest.json` `id`. |
-| `title` | Yes | Exact chapter title (used as article `title` and default `featuredImage.alt`). |
-| `slug` | Yes | Lowercase kebab-case URL slug (`/<slug>`). **Compact to 4–6 core-topic words** by stripping Indonesian connectors (`dan`, `di`, `yang`, `dari`, `dalam`, `sebagai`, `terhadap`, `melalui`, `atas`, `untuk`). Examples: `kerusakan-alam-persoalan-moral-peradaban`, `manajemen-energi-teknologi-era-modern`, `tafsir-ekologis-media-dakwah-digital`. *(Note: `validate.ts` emits a harmless warning when frontmatter `slug` is shorter than `manifest.json`'s filename slug; keep `manifest.json` slugs unchanged so file paths stay stable.)* |
-| `excerpt` | Yes | **Use the exact summary from the matching Canva poster or thumbnail** in `references/post-posters-and-thumbnails.pdf` whenever available. Verify the chapter title and author because pagination and artwork can change between exports. Sanity warns above 300 characters. |
-| `authorSlug` | Yes | Exact published `slug.current` of an `author` document in Sanity (`"tbd"` only for unassigned drafts that are not ready to import). |
-| `editionSlug` | No | Defaults to `manifest.anthology.editionSlug` (`"mufassir-summit-2026"`). |
-| `categories` | Yes | Array of existing Sanity category slugs: `tafsir-tematik`, `etika-kontemporer`, `epistemologi-ushul`, `perempuan-keadilan`. Always include `"tafsir-tematik"`; add a second category only when clearly central (e.g., `"etika-kontemporer"` for digital media/ethics). |
-| `tags` | Yes | Array of existing Sanity tag slugs (`[]` if none). |
-| `publishedAt` | No | ISO-8601 datetime string; defaults to import timestamp if omitted. |
-| `bookPages` | No | Printed book page range (e.g. `"140-148"`), metadata for human review. |
-| `sourceFootnotes` | No | Original book footnote range (e.g. `"106-123"` or `"none"`), metadata for auditability. |
-| `featuredImage` | No | Repo-relative path to the chapter's cover thumbnail (`references/chapters/thumbnails/<id>-<slug>.webp`). Validated on disk by `validate.ts`. |
-| `featuredImageAlt` | No | Custom alt text for `featuredImage`; defaults to `title`. |
-| `authorAvatar` | No | Repo-relative path to the author's profile photo (`references/profile-pictures/...`). Validated on disk by `validate.ts`. |
+| Field              | Required | Rules                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chapter`          | Yes      | Two-digit string (`"01"`..`"24"`), must match `manifest.json` `id`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `title`            | Yes      | Exact chapter title (used as article `title` and default `featuredImage.alt`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `slug`             | Yes      | Lowercase kebab-case URL slug (`/<slug>`). **Compact to 4–6 core-topic words** by stripping Indonesian connectors (`dan`, `di`, `yang`, `dari`, `dalam`, `sebagai`, `terhadap`, `melalui`, `atas`, `untuk`). Examples: `kerusakan-alam-persoalan-moral-peradaban`, `manajemen-energi-teknologi-era-modern`, `tafsir-ekologis-media-dakwah-digital`. _(Note: `validate.ts` emits a harmless warning when frontmatter `slug` is shorter than `manifest.json`'s filename slug; keep `manifest.json` slugs unchanged so file paths stay stable.)_ |
+| `excerpt`          | Yes      | **Use the exact summary from the matching Canva poster or thumbnail** in `references/post-posters-and-thumbnails.pdf` whenever available. Verify the chapter title and author because pagination and artwork can change between exports. Sanity warns above 300 characters.                                                                                                                                                                                                                                                                   |
+| `authorSlug`       | Yes      | Exact published `slug.current` of an `author` document in Sanity (`"tbd"` only for unassigned drafts that are not ready to import).                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `editionSlug`      | No       | Defaults to `manifest.anthology.editionSlug` (`"mufassir-summit-2026"`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `categories`       | Yes      | Array of existing Sanity category slugs: `tafsir-tematik`, `etika-kontemporer`, `epistemologi-ushul`, `perempuan-keadilan`. Always include `"tafsir-tematik"`; add a second category only when clearly central (e.g., `"etika-kontemporer"` for digital media/ethics).                                                                                                                                                                                                                                                                        |
+| `tags`             | Yes      | Array of existing Sanity tag slugs (`[]` if none).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `publishedAt`      | No       | ISO-8601 datetime string; defaults to import timestamp if omitted.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `bookPages`        | No       | Printed book page range (e.g. `"140-148"`), metadata for human review.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `sourceFootnotes`  | No       | Original book footnote range (e.g. `"106-123"` or `"none"`), metadata for auditability.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `featuredImage`    | No       | Repo-relative path to the chapter's cover thumbnail (`references/chapters/thumbnails/<id>-<slug>.webp`). Validated on disk by `validate.ts`.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `featuredImageAlt` | No       | Custom alt text for `featuredImage`; defaults to `title`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `authorAvatar`     | No       | Repo-relative path to the author's profile photo (`references/profile-pictures/...`). Validated on disk by `validate.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ---
 
@@ -70,7 +70,7 @@ Enforced by `scripts/import-anthology/markdown-to-pt.ts`:
 - **Clean paragraph flow:** Rejoin paragraphs split across page breaks. Remove soft hyphens (`\u00AD`) and broken line-wrap hyphens (`kata- kata`). Preserve real Indonesian reduplication hyphens (`pantai-pantai`, `langkah-langkah`).
 - **Inline & block formatting:** Preserve italics (`*...*`), bold (`**...**`), ordered/unordered lists, and blockquotes (`> ...`) faithfully from the rendered PNGs. Watch out for PDF italic bleed immediately after verse translations (e.g., Ch. `13` pp. 141–142) and separate prose commentary cleanly into normal paragraphs.
 - **GFM tables:** Standard Markdown pipe tables (`| ... |`) convert directly to Sanity v6 native `table` blocks with `headerRows: 1` (used for Ch. `12` Tabel 1; merge multi-page tables and drop the repeated header row on the second page).
-- **No unsupported code fences:** Only ```` ```ayat ```` fenced code blocks are permitted; any other fenced code block triggers a validation error.
+- **No unsupported code fences:** Only ` ```ayat ` fenced code blocks are permitted; any other fenced code block triggers a validation error.
 
 ---
 
@@ -96,6 +96,7 @@ Because anthology articles are published independently and out of book order, **
 PDF extraction can reverse Arabic text or detach diacritics. The printed book also contains reversed Arabic on p. 24 and in footnote 111 on p. 207.
 
 ### Standard full-verse block
+
 During visual transcription, write `"arabic": "PLACEHOLDER"` so `validate.ts` refuses to pass until `sync-ayat.ts` replaces it with verified Uthmani script:
 
 ````markdown
@@ -111,10 +112,12 @@ During visual transcription, write `"arabic": "PLACEHOLDER"` so `validate.ts` re
 - **Mushaf ornament stripping:** `scripts/lib/quran-com.ts` automatically strips Rub El Hizb markers (`۞`, `U+06DE`) when formatting quotes (e.g., `6:141`, `7:31`, `16:90`), while keeping `.quran-cache.json` raw.
 
 ### Partial-ayah (fragment) blocks
+
 When the book quotes and translates only a **portion** of an ayah (e.g., Ch. `13` `QS. al-A’raf [7]: 31` or Ch. `18` `QS. Al-Anbiya' [21]: 30`):
 
 1. Run `sync-ayat.ts` first to fetch the authoritative full Uthmani verse into `.quran-cache.json`.
 2. Slice the exact Uthmani substring matching the book's translation, prefix/suffix with `...`, and add `"partial": true`:
+
    ````markdown
    ```ayat
    "reference": "QS. al-A’raf [7]: 31"
@@ -126,6 +129,7 @@ When the book quotes and translates only a **portion** of an ayah (e.g., Ch. `13
 3. `sync-ayat.ts` verifies that the trimmed text (ignoring edge `...`/`…`) is a **verbatim substring** of Quran.com's Uthmani verse and will not overwrite it. `markdown-to-pt.ts` ignores `partial` when emitting the Sanity `ayatQuote` block.
 
 ### Non-Quranic & inline Arabic
-- Do **not** wrap hadith, lexical roots (`فسد`, `كسب`), or inline Arabic phrases in ```` ```ayat ````.
+
+- Do **not** wrap hadith, lexical roots (`فسد`, `كسب`), or inline Arabic phrases in ` ```ayat `.
 - For short inline Quranic clauses (e.g., Ch. `02` p. 14), slice directly from `.quran-cache.json` Uthmani text whenever available.
 - For non-Quranic Arabic (hadith, book titles, lexical roots), transcribe right-to-left directly from the rendered PNG and flag its location for review.

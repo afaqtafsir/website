@@ -10,7 +10,9 @@ if (Astro.cache?.enabled) {
 	});
 }
 
-const secondaryVideos = videos.filter((video) => video.id !== featuredVideo?.id);
+const secondaryVideos = videos.filter(
+	(video) => video.id !== featuredVideo?.id,
+);
 ---
 
 <Base

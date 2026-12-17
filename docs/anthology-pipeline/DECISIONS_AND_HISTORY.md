@@ -1,12 +1,13 @@
 # Anthology Pipeline — Decisions & Build History
 
-Context log of what was built for the *Ayat-Ayat Untuk Bumi* (**Mufassir Summit 2026**) publishing pipeline, why each architectural choice was made, and the chronological milestone trail.
+Context log of what was built for the _Ayat-Ayat Untuk Bumi_ (**Mufassir Summit 2026**) publishing pipeline, why each architectural choice was made, and the chronological milestone trail.
 
 ---
 
 ## 1. Key Architectural Decisions & Rationale
 
 ### Intermediate Markdown instead of direct PDF → Sanity
+
 - **Decision:** Extract each chapter into a human-readable Markdown + YAML frontmatter file (`references/chapters/md/<id>-<slug>.md`) validated by `remark-parse` + `remark-gfm` before converting to Sanity Portable Text.
 - **Why:** The anthology PDF contains real editorial and typesetting defects (reversed Arabic glyphs, stray footnote superscripts, Zotero CSL-JSON/abstract dumps in footnotes, broken DOIs, split tables, italic bleed after verse translations). An intermediate Markdown layer lets humans and scripts inspect, clean, diff, and re-import idempotently without hand-editing raw Portable Text JSON.
 
@@ -16,31 +17,36 @@ The initial workflow used rendered PNGs for transcription and plain text for spe
 
 On 2026-12-10, the comparison used chapter `02` book pp. 12, 13, and 21 (split PDF pp. 3, 4, and 12). The rendered pages and the reviewed Markdown provided the reference. Chapter `05` book p. 42 (split PDF p. 3) provided a separate check for verse italics and footnotes carried across pages.
 
-| Tool and mode | Findings |
-| --- | --- |
-| [Poppler](https://poppler.freedesktop.org/) 26.01.0, [`pdftotext -layout`](https://github.com/tsdgeos/poppler_mirror/blob/master/utils/pdftotext.1) | Matched the prose on all three sample pages after normalizing whitespace and line-wrap hyphens. Kept the conclusion heading, paragraph indents, and both the footnote marker and definition on p. 12. |
-| [PDF Oxide](https://github.com/yfedoseev/pdf_oxide/releases/tag/v0.3.78) 0.3.78 | Plain text reordered lines on pp. 13 and 21 and merged `sosial-budaya` into `sosialbudaya`. The earlier dropped-line report on p. 13 did not reproduce. Markdown and structured extraction matched normalized prose on pp. 13 and 21, but flattened paragraph boundaries and joined the conclusion heading to body text. Keep using `pdf-oxide render` for page review. |
-| [PDF Inspector](https://github.com/firecrawl/pdf-inspector) 1.27.2, `pdf2md --raw --pages` | Matched 735 whitespace-delimited prose tokens across the three pages after normalizing the formatting and fixing two line-wrap splits. Retained superscript markers and italic verse translation. Flattened body paragraphs, folded the conclusion heading into its first sentence, and joined footnote definitions on chapter `05` p. 42. |
+| Tool and mode                                                                                                                                       | Findings                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Poppler](https://poppler.freedesktop.org/) 26.01.0, [`pdftotext -layout`](https://github.com/tsdgeos/poppler_mirror/blob/master/utils/pdftotext.1) | Matched the prose on all three sample pages after normalizing whitespace and line-wrap hyphens. Kept the conclusion heading, paragraph indents, and both the footnote marker and definition on p. 12.                                                                                                                                                                   |
+| [PDF Oxide](https://github.com/yfedoseev/pdf_oxide/releases/tag/v0.3.78) 0.3.78                                                                     | Plain text reordered lines on pp. 13 and 21 and merged `sosial-budaya` into `sosialbudaya`. The earlier dropped-line report on p. 13 did not reproduce. Markdown and structured extraction matched normalized prose on pp. 13 and 21, but flattened paragraph boundaries and joined the conclusion heading to body text. Keep using `pdf-oxide render` for page review. |
+| [PDF Inspector](https://github.com/firecrawl/pdf-inspector) 1.27.2, `pdf2md --raw --pages`                                                          | Matched 735 whitespace-delimited prose tokens across the three pages after normalizing the formatting and fixing two line-wrap splits. Retained superscript markers and italic verse translation. Flattened body paragraphs, folded the conclusion heading into its first sentence, and joined footnote definitions on chapter `05` p. 42.                              |
 
 The test covers those sample pages. Full-chapter time savings remain unmeasured. Rendered-page review still catches content that an extractor or the Markdown validator can miss.
 
 ### Authoritative Quran.com API v4 (`uthmani`) with Zod validation
-- **Decision:** Never hand-transcribe Quranic Arabic or copy it from PDF text layers. All ```` ```ayat ```` blocks start with `"arabic": "PLACEHOLDER"` and are populated/verified via `scripts/lib/quran-com.ts` + `scripts/import-anthology/sync-ayat.ts` against Quran.com API v4, cached in `references/chapters/.quran-cache.json`.
+
+- **Decision:** Never hand-transcribe Quranic Arabic or copy it from PDF text layers. All ` ```ayat ` blocks start with `"arabic": "PLACEHOLDER"` and are populated/verified via `scripts/lib/quran-com.ts` + `scripts/import-anthology/sync-ayat.ts` against Quran.com API v4, cached in `references/chapters/.quran-cache.json`.
 - **Why:** Prevents silent Arabic transcription errors and catches broken/reversed PDF verses (e.g., book p. 24 printed QS. Ar-Rum 41 backwards). Later refined (`0d7f647`) to strip mushaf Rub El Hizb markers (`۞`) on standalone quote boxes and verify `partial: true` fragments as verbatim substrings of Quran.com Uthmani.
 
 ### Per-article footnote recalculation (`1..N`)
+
 - **Decision:** Renumber every chapter's footnotes sequentially from `1` (`[^1]..[^N]`) while preserving the book's original range in `sourceFootnotes`.
 - **Why:** Anthology articles are published independently and out of book order (first-come, first-served queue). Sanity stores footnotes as inline `footnote` annotations with no hardcoded numbers, and the frontend (`SanityPortableText.astro` + `FootnoteMark.astro`) renders numbered `[1]`, `[2]` markers with sticky-navbar `scroll-margin-top`.
 
 ### Native Sanity v6 Portable Text tables
+
 - **Decision:** Enable Sanity v6's built-in table plugin (`studio/src/schemaTypes/blocks/table.ts`), render it in `src/components/sanity/TableBlock.astro`, and map GFM pipe tables in `markdown-to-pt.ts` with `headerRows: 1`.
-- **Why:** Ch. `12` (*Ekoteologi Kampus*, book pp. 135–136) contains the anthology's only table (**Tabel 1**, split across two pages), requiring first-class structured table support rather than raw text fallbacks.
+- **Why:** Ch. `12` (_Ekoteologi Kampus_, book pp. 135–136) contains the anthology's only table (**Tabel 1**, split across two pages), requiring first-class structured table support rather than raw text fallbacks.
 
 ### Tokenless Sanity CLI session + native `_sanityAsset` image uploads
+
 - **Decision:** Revoked static `SANITY_API_WRITE_TOKEN` for local work; `import.ts` writes a temporary `.ndjson` file in `os.tmpdir()` and invokes `sanity datasets import -d <dataset> --replace <tempFile>` using the existing `sanity login` session (`SANITY_API_WRITE_TOKEN` remains supported for headless CI).
 - **Why:** Eliminates long-lived local write tokens, avoids a Sanity CLI stdin (`-`) bug that silently imported `0` documents (`44f0a22`), and unlocks Sanity's native `_sanityAsset: "image@file://..."` upload with `pathToFileURL` percent-encoding and SHA-1 deduplication (`4251e2f`). Author avatar updates fetch and spread full published `author` docs so `--replace` never drops `name`, `affiliation`, or `bio`, and skip already-uploaded avatars unless `--overwrite-avatars` is passed.
 
 ### Compact core-topic slugs & Canva poster excerpts
+
 - **Decision:** Use the exact editorial summaries on the matching Canva artwork (`references/post-posters-and-thumbnails.pdf`) for `excerpt`, and shorten URL `slug`s to 4–6 core-topic words (dropping Indonesian connectors like `dan`, `di`, `sebagai`, `terhadap`) to match the first two published articles (`kerusakan-alam-persoalan-moral-peradaban`, `manajemen-energi-teknologi-era-modern`).
 
 ---
@@ -65,20 +71,20 @@ The test covers those sample pages. Full-chapter time savings remain unmeasured.
 
 ## 3. Commit Trail (`main`)
 
-| Commit | Summary |
-| --- | --- |
-| `aa11b6a` | `chore(git): ignore local references directory` |
-| `d6a4b87` | `feat(scripts): add anthology Markdown validator and Sanity importer` |
-| `6ce9675` | `feat(scripts): add Zod-validated Quran.com Uthmani verse sync` |
-| `bc06801` | `feat(content): add native Sanity v6 Portable Text table support` |
-| `68e84ba` | `feat(scripts): support GFM Markdown tables in anthology importer` |
-| `9e81d53` | `feat(scripts): upload anthology drafts via Sanity CLI session` |
-| `44f0a22` | `fix(scripts): write temp NDJSON file for Sanity CLI import instead of stdin` |
-| `e8191bb` | `feat(studio): add Artikel per Edisi filtered view to Studio sidebar` |
-| `f74fa32` | `uiux(ayat): fix verse box padding, Amiri font loading, and styling` |
-| `f89fd85` | `uiux(footnotes): render numbered inline footnote markers [1], [2], ...` |
-| `1ebb590` | `uiux(footnotes): offset footnote anchor scrolling below sticky navbar` |
-| `0d7f647` | `fix(scripts): strip Rub El Hizb markers and verify partial ayat quotes` |
-| `4251e2f` | `feat(scripts): support featuredImage and authorAvatar uploads in anthology importer` |
-| `3edd640` | `feat(studio): add Penulis per Edisi filtered view to Studio sidebar` |
+| Commit    | Summary                                                                                 |
+| --------- | --------------------------------------------------------------------------------------- |
+| `aa11b6a` | `chore(git): ignore local references directory`                                         |
+| `d6a4b87` | `feat(scripts): add anthology Markdown validator and Sanity importer`                   |
+| `6ce9675` | `feat(scripts): add Zod-validated Quran.com Uthmani verse sync`                         |
+| `bc06801` | `feat(content): add native Sanity v6 Portable Text table support`                       |
+| `68e84ba` | `feat(scripts): support GFM Markdown tables in anthology importer`                      |
+| `9e81d53` | `feat(scripts): upload anthology drafts via Sanity CLI session`                         |
+| `44f0a22` | `fix(scripts): write temp NDJSON file for Sanity CLI import instead of stdin`           |
+| `e8191bb` | `feat(studio): add Artikel per Edisi filtered view to Studio sidebar`                   |
+| `f74fa32` | `uiux(ayat): fix verse box padding, Amiri font loading, and styling`                    |
+| `f89fd85` | `uiux(footnotes): render numbered inline footnote markers [1], [2], ...`                |
+| `1ebb590` | `uiux(footnotes): offset footnote anchor scrolling below sticky navbar`                 |
+| `0d7f647` | `fix(scripts): strip Rub El Hizb markers and verify partial ayat quotes`                |
+| `4251e2f` | `feat(scripts): support featuredImage and authorAvatar uploads in anthology importer`   |
+| `3edd640` | `feat(studio): add Penulis per Edisi filtered view to Studio sidebar`                   |
 | `4862c45` | `docs(anthology): add pipeline architecture, extraction spec, runbook, and status docs` |

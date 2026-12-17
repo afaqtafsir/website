@@ -38,7 +38,9 @@ const [allArticles, siteSettings] = await Promise.all([
 	getArticleList(),
 	getSiteSettings(),
 ]);
-const articles = allArticles.filter((article) => article.edition?._id === edition._id);
+const articles = allArticles.filter(
+	(article) => article.edition?._id === edition._id,
+);
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
 const { totalPlanned, progressPct } = getEditionProgress(

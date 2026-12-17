@@ -41,13 +41,14 @@ const slug = article.slug;
 const href = `/${slug}`;
 const publicationDate = getPublicationDate(article.publishedAt);
 
-const authorLink = primaryAuthor?.slug ? `/penulis/${primaryAuthor.slug}` : null;
+const authorLink = primaryAuthor?.slug
+	? `/penulis/${primaryAuthor.slug}`
+	: null;
 const authorName = primaryAuthor?.name || authorFallback;
 
 const minutes = getReadingTimeFromWordCount(article.wordCount);
 const readingTime =
-	article.readingTime ??
-	(variant === "lead" ? formatReadingTime(minutes) : "");
+	article.readingTime ?? (variant === "lead" ? formatReadingTime(minutes) : "");
 const readingTimeShort =
 	article.readingTimeShort ??
 	(variant !== "lead" ? formatReadingTime(minutes, { short: true }) : "");

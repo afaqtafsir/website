@@ -44,7 +44,9 @@ const hasAsset = Boolean(image?.asset?.url || image?.asset?._id);
 const resolvedAlt = alt ?? image?.alt ?? "";
 
 const buildUrl = (w: number) => {
-	let builder = urlFor(image as SanityImageSource).width(w).quality(80);
+	let builder = urlFor(image as SanityImageSource)
+		.width(w)
+		.quality(80);
 	if (height) {
 		const scaledHeight = Math.round((height / width) * w);
 		builder = builder.height(scaledHeight).fit("crop");
@@ -61,7 +63,7 @@ const srcset = hasAsset
 	: undefined;
 
 const dims = image?.asset?.metadata?.dimensions;
-const attrWidth = height ? width : dims?.width ?? width;
+const attrWidth = height ? width : (dims?.width ?? width);
 const attrHeight = height ?? dims?.height ?? undefined;
 ---
 

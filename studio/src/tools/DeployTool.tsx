@@ -74,7 +74,9 @@ function DeployToolView() {
 			setStatus("success");
 		} catch (err) {
 			setErrorMsg(
-				err instanceof Error ? err.message : "Could not trigger a website rebuild.",
+				err instanceof Error
+					? err.message
+					: "Could not trigger a website rebuild.",
 			);
 			setStatus("error");
 		}
@@ -143,8 +145,8 @@ function DeployToolView() {
 					{status === "success" && (
 						<Card padding={3} radius={2} tone="positive" border>
 							<Text size={1}>
-								Rebuild requested. The website will update in about 15–30 seconds
-								via Cloudflare Workers Builds.
+								Rebuild requested. The website will update in about 15–30
+								seconds via Cloudflare Workers Builds.
 							</Text>
 						</Card>
 					)}
