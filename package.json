@@ -23,7 +23,7 @@
 		"check:write": "biome check --write"
 	},
 	"dependencies": {
-		"@astrojs/cloudflare": "^14.4.11",
+		"@astrojs/cloudflare": "15.0.0",
 		"@sanity/client": "^8.18.0",
 		"@sanity/image-url": "^2.2.0",
 		"astro": "^7.5.2",
