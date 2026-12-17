@@ -1,54 +1,54 @@
 ---
-// Intentionally hardcoded – swap to a CMS field when ready.
+import { featuredVideo } from "../../videos";
 ---
 
-<section class="video-showcase-section" id="kajian-pilihan" aria-label="Kajian Visual & Multimedia">
-  <div class="video-showcase-box">
-    <div class="video-player-container">
-      <iframe
-        src="https://www.youtube-nocookie.com/embed/gBDRoNfvOTo"
-        title="Pemerkosaan dalam Pernikahan: Apakah Pernikahan Menghapus Persetujuan?"
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen
-      ></iframe>
+{featuredVideo && (
+  <section class="video-showcase-section" id="kajian-pilihan" aria-label="Kajian Visual & Multimedia">
+    <div class="video-showcase-box">
+      <div class="video-player-container">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${featuredVideo.youtubeId}`}
+          title={featuredVideo.title}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <div class="video-info-container">
+        <div class="video-badge-tag">
+          <span class="badge-category-mini">{featuredVideo.category}</span>
+          <span class="badge-tag-pill">Podcast PKUMI</span>
+        </div>
+
+        <h2 class="video-title">
+          {featuredVideo.title}
+        </h2>
+
+        <div class="video-speaker-byline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          <span>{featuredVideo.speaker} (Host: {featuredVideo.moderator})</span>
+        </div>
+
+        <p class="video-synopsis">
+          {featuredVideo.description}
+        </p>
+
+        <div class="video-cta-group">
+          <a href="/video" class="btn-video-all">
+            <span>Lihat Semua Video Podcast →</span>
+          </a>
+        </div>
+      </div>
     </div>
-
-    <div class="video-info-container">
-      <div class="video-badge-tag">
-        <span class="badge-category-mini">Perempuan & Keadilan</span>
-        <span class="badge-tag-pill">Podcast PKUMI</span>
-      </div>
-
-      <h2 class="video-title">
-        Pemerkosaan dalam Pernikahan: Apakah Pernikahan Menghapus Persetujuan?
-      </h2>
-
-      <div class="video-speaker-byline">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-          <line x1="12" y1="19" x2="12" y2="22"/>
-        </svg>
-        <span>Putri Arofah &amp; Nirmala Sari (Host: Fahmia Nuha Tsabita)</span>
-      </div>
-
-      <p class="video-synopsis">
-        Mengupas fenomena marital rape dari perspektif etika relasi Qur'ani,
-        tinjauan UU PKDRT No. 23/2004, serta dekonstruksi stigma sosial atas
-        penafsiran hadits pemenuhan hak suami-istri.
-      </p>
-
-      <div class="video-cta-group">
-        <a href="/video" class="btn-video-all">
-          <span>Lihat Semua Video Podcast →</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
+)}
 
 <style>
   .video-showcase-section { margin-bottom: var(--spacing-16); }
