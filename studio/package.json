@@ -13,11 +13,11 @@
 	},
 	"dependencies": {
 		"@sanity/icons": "^5.4.0",
-		"@sanity/vision": "^6.27.0",
+		"@sanity/vision": "^7",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"sanity": "^6.27.0",
-		"styled-components": "^6.1.15"
+		"sanity": "^7",
+		"styled-components": "^6.7.0"
 	},
 	"devDependencies": {
 		"@types/react": "^19.2.0",
