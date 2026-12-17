@@ -1,0 +1,120 @@
+---
+import type { ALL_EDITIONS_QUERY_RESULT } from "../sanity/types";
+import SanityImage from "./sanity/SanityImage.astro";
+
+interface Props {
+	edition: Pick<
+		ALL_EDITIONS_QUERY_RESULT[number],
+		| "title"
+		| "collaborationLabel"
+		| "partnerShortName"
+		| "partnerInstagramUrl"
+		| "partnerInstagramHandle"
+		| "partnerLogos"
+	>;
+	compact?: boolean;
+}
+
+const { edition, compact = false } = Astro.props;
+const {
+	title,
+	collaborationLabel,
+	partnerShortName,
+	partnerInstagramUrl,
+	partnerInstagramHandle,
+	partnerLogos,
+} = edition;
+const Partner = partnerInstagramUrl ? "a" : "span";
+const partnerLink = partnerInstagramUrl
+	? {
+			href: partnerInstagramUrl,
+			target: "_blank",
+			rel: "noopener noreferrer",
+			title: partnerInstagramHandle
+				? `Instagram ${partnerInstagramHandle}`
+				: partnerShortName ?? undefined,
+		}
+	: {};
+---
+
+<div class:list={["collab-pill", { "collab-pill--compact": compact }]} aria-label={collaborationLabel || title}>
+	<span class="collab-brand">
+		<img src="/logo.png" alt="Afaq Tafsir" width={compact ? 22 : 24} height={compact ? 21 : 23} class="collab-logo" />
+		<span>Afaq Tafsir</span>
+	</span>
+	{partnerShortName && (
+		<>
+			<span class="collab-times" aria-hidden="true">×</span>
+			<Partner class="collab-partner" {...partnerLink}>
+				{partnerLogos?.filter((logo) => Boolean(logo?.asset)).map((logo) => (
+					<SanityImage
+						image={logo}
+						alt={logo.alt || partnerShortName}
+						width={compact ? 80 : 88}
+						class="collab-partner-logo"
+					/>
+				))}
+				<span>{partnerShortName}</span>
+			</Partner>
+		</>
+	)}
+</div>
+
+<style>
+	.collab-pill {
+		--collab-logo-height: 24px;
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 6px 14px;
+		background: var(--white);
+		border: 1px solid var(--sky-200);
+		border-radius: var(--radius-full);
+		box-shadow: var(--shadow-sm);
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: var(--blue-950);
+	}
+
+	.collab-pill--compact {
+		--collab-logo-height: 22px;
+		font-size: 0.78rem;
+	}
+
+	:global(.dark) .collab-pill {
+		background: var(--white);
+		border-color: rgba(255, 255, 255, 0.85);
+		color: var(--blue-950);
+	}
+
+	.collab-brand,
+	.collab-partner {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+	}
+
+	.collab-logo,
+	.collab-partner :global(.collab-partner-logo) {
+		height: var(--collab-logo-height);
+		width: auto;
+		object-fit: contain;
+	}
+
+	.collab-times {
+		color: var(--gold-500);
+		font-weight: 800;
+	}
+
+	.collab-partner {
+		color: var(--text-brand);
+		text-decoration: none;
+		transition: color var(--transition-fast);
+	}
+
+	a.collab-partner:hover {
+		color: var(--blue-900);
+		text-decoration: underline;
+	}
+</style>
