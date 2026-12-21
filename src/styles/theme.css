@@ -185,15 +185,15 @@ h6 {
 	text-decoration: underline;
 }
 
-:global(.dark) .badge-category,
-:global(.dark) .badge-category-mini,
-:global(.dark) .category-label {
+.dark .badge-category,
+.dark .badge-category-mini,
+.dark .category-label {
 	color: var(--sky-400);
 }
 
-:global(.dark) .badge-category:hover,
-:global(.dark) .badge-category-mini:hover,
-:global(.dark) .category-label:hover {
+.dark .badge-category:hover,
+.dark .badge-category-mini:hover,
+.dark .category-label:hover {
 	color: var(--sky-300);
 }
 
