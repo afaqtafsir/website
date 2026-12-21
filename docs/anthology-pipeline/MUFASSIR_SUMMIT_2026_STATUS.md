@@ -1,14 +1,14 @@
 # Mufassir Summit 2026 Anthology — Handoff Status
 
-Snapshot of _Ayat-Ayat Untuk Bumi: Membaca Krisis Ekologi Melalui Al-Quran_ (`edition-mufassir-summit-2026`, slug `mufassir-summit-2026`) as of **2026-12-18 (WIB)**.
+Snapshot of _Ayat-Ayat Untuk Bumi: Membaca Krisis Ekologi Melalui Al-Quran_ (`edition-mufassir-summit-2026`, slug `mufassir-summit-2026`) as of **2026-12-21 (WIB)**.
 
 - **Master PDF:** `references/ayat-ayat-untuk-bumi.pdf` (306 pages, watermark-free, constant offset `PDF page = Book page + 18`).
 - **Split PDFs:** All 24 chapters sliced in `references/chapters/pdf/`.
 - **Original anthology:** 24 article chapters, confirmed from the table of contents (PDF pp. 9–11). Parts 1–4 contain 7, 6, 5, and 6 chapters. The book also credits 25 contributors.
-- All 24 chapters have local Markdown and passed validation (0 errors, 44 warnings). In Sanity `production`, 22 articles are published, with 2 still awaiting confirmed authors and artwork. All 22 appear on the [public edition page](https://www.afaqtafsir.id/edisi/mufassir-summit-2026/), and each article URL returned HTTP 200. The production scheduled-release queue is empty.
+- All 24 chapters have local Markdown and passed validation (0 errors, 44 warnings). In Sanity `production`, 22 articles are published and chapter `12` is an unscheduled draft awaiting artwork and its final poster excerpt. Chapter `07` still awaits a confirmed author and artwork. On December 18, all 22 published articles appeared on the [public edition page](https://www.afaqtafsir.id/edisi/mufassir-summit-2026/) and returned HTTP 200. On December 21, Sanity confirmed 22 published articles, one draft, and no edition article release versions.
 - **Publication target discrepancy:** The public edition displays 22/25 (88%) because Sanity `plannedTotalArticles` is set to 25. The original book contains 24 article chapters, of which 22 are published (91.7%).
 - **Refreshed Canva export:** `references/post-posters-and-thumbnails-1.pdf` (December 14, 45 pages). The `-2.pdf` download is identical. Pages 41–45 contain the verified landscape covers for chapters `20`, `17`, `08`, `04`, and `24`, respectively. Chapters `07` and `12` are absent from this export.
-- **Author bios in Sanity (`production` & `staging`):** `22 / 25` published. The 3 contributors absent from the current local form-response export have empty bios: **Imam Nurhidayat**, **M. Fauzan Almurtadho**, and **Muhammad Fitrah Khairunnas**.
+- **Author bios in Sanity:** `23 / 25` published in `production` and `22 / 25` in `staging`. The refreshed form response confirms **Muhammad Fitrah Khairunnas** as chapter `12`’s author (submitted December 17). His submitted bio and profile photo (`references/profile-pictures/fitrah-khairun.webp`) are synced to his existing production author record. **Imam Nurhidayat** and **M. Fauzan Almurtadho** still have empty bios in both datasets. Fitrah’s staging profile still has an empty bio.
 - **Queue ordering:** First-come, first-served based on `references/form-response.csv` timestamps.
 
 ---
@@ -50,15 +50,16 @@ The contributor form had overlapping claims involving chapters `05` and `20`. Bo
 |    20 | `08` | Yopi Gustian Abdillah (`yopi-gustian-abdillah`)                 | 78–87    | **Published (`prod`), Dec 16**                | `green-campus-transformasi-ekologis`               | Landscape cover and excerpt verified on Canva PDF p. 43. The exported cover uses a silhouette.                                                                                   |
 |    21 | `04` | Karvina Sukma (`karvina-sukma`)                                 | 31–39    | **Published (`prod`), Dec 17**                | `khalifah-amanah-tanggung-jawab-ekologis`          | Landscape cover and excerpt verified on Canva PDF p. 44. Ibn Katsir’s Arabic quote on book p. 32 is preserved as a blockquote.                                                   |
 |    22 | `24` | Dinda Zahrotul Wafdah (`dinda-zahrotul-wafdah`)                 | 252–262  | **Published (`prod`), Dec 17**                | `ngopi-sampah-plastik-larangan-israf`              | Landscape cover and excerpt verified on Canva PDF p. 45. Reattached the separately positioned source fn. 297 marker on book p. 255.                                              |
+|    23 | `12` | Muhammad Fitrah Khairunnas (`muhammad-fitrah-khairunnas`)       | 124–139  | **Draft (`prod`), unscheduled, Dec 21**       | `ekoteologi-kampus-kesadaran-krisis-lingkungan`    | Form response confirms author. Production profile has bio and avatar. 46 blocks including the merged Tabel 1 (book pp. 135–136). Corrected printed surah numbers to 55, 54, and 28. Validation passed; awaiting Canva cover and final excerpt. |
 |     — | `07` | _(Unassigned)_                                                  | 66–76    | **Validated `.md`, needs author and artwork** | `tiga-konsesi-etika-manusia-alam`                  | `authorSlug: tbd` and provisional excerpt. Qur’anic excerpts from 31:20 and 7:56 are verified partial verses.                                                                    |
-|     — | `12` | _(Unassigned)_                                                  | 124–139  | **Validated `.md`, needs author and artwork** | `ekoteologi-kampus-kesadaran-krisis-lingkungan`    | `authorSlug: tbd` and provisional excerpt. Merged Tabel 1 (book pp. 135–136) and corrected the printed surah numbers to 55, 54, and 28.                                          |
 
 ---
 
 ## Immediate Next Actions
 
 1. The noon publication schedule completed on December 17. The 22 production articles are live on the public website.
-2. Confirm the authors of `07` and `12` when their form responses arrive. Update the manifest and Markdown author slugs, sync the author profiles in Sanity, and prepare the artwork and final excerpts.
-3. Reconcile the edition publication target of 25 with the original PDF’s 24 article chapters.
-4. The five most recently prepared articles (`20`, `17`, `08`, `04`, and `24`) have verified landscape covers, author references, and bios in production. Their profile photos are available locally, and the published author records still need avatar updates.
-5. Redeploy Sanity Studio (`studio/`) so the new **Penulis per Edisi** sidebar view appears on `studio.afaqtafsir.id`.
+2. Chapter `12` is prepared in production as `drafts.article-aab-ch-12`. When Fitrah’s Canva poster and website thumbnail are ready, verify the artwork, upload the landscape cover, and replace the provisional excerpt with the approved poster summary. Leave the article unscheduled until requested.
+3. Confirm the author of `07` when a form response arrives, then update the manifest, Markdown, profile, and artwork.
+4. Reconcile the edition publication target of 25 with the original PDF’s 24 article chapters.
+5. The five articles prepared in the final December 15–17 publication batch (`20`, `17`, `08`, `04`, and `24`) have verified landscape covers, author references, and bios in production. Their profile photos are available locally, and the published author records still need avatar updates.
+6. Redeploy Sanity Studio (`studio/`) so the new **Penulis per Edisi** sidebar view appears on `studio.afaqtafsir.id`.
