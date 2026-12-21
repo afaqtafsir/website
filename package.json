@@ -7,11 +7,11 @@
 	"scripts": {
 		"dev": "astro dev",
 		"dev:staging": "PUBLIC_SANITY_DATASET=staging astro dev",
-		"build": "astro build && pagefind --site dist/client",
+		"build": "astro build && pagefind --site .cloudflare/output/v1/workers/default/assets",
 		"build:staging": "PUBLIC_SANITY_DATASET=staging bun run build",
 		"preview": "astro preview",
 		"preview:staging": "bun run build:staging && astro preview",
-		"deploy": "bun run build && wrangler deploy",
+		"deploy": "bun run build && cf deploy --prebuilt",
 		"typecheck": "astro check",
 		"cf-typegen": "wrangler types",
 		"studio:dev": "bun run --cwd studio dev",
