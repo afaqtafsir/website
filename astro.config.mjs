@@ -5,6 +5,7 @@ export default defineConfig({
 	site: "https://www.afaqtafsir.id",
 	output: "static",
 	adapter: cloudflare(),
+	session: false,
 	integrations: [
 		{
 			name: "sanity-build-data",
