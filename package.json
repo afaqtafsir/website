@@ -13,7 +13,6 @@
 		"preview:staging": "bun run build:staging && astro preview",
 		"deploy": "bun run build && cf deploy --prebuilt",
 		"typecheck": "astro check",
-		"cf-typegen": "wrangler types",
 		"studio:dev": "bun run --cwd studio dev",
 		"studio:typegen": "bun run --cwd studio typegen",
 		"format": "biome format --write",
@@ -44,7 +43,6 @@
 		"remark-gfm": "^4.0.1",
 		"remark-parse": "^11.0.0",
 		"unified": "^11.0.5",
-		"wrangler": "^4.175.0",
 		"yaml": "^2.9.1",
 		"zod": "^4.6.7"
 	}

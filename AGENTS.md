@@ -29,7 +29,7 @@ bun run --cwd studio typecheck  # tsc --noEmit for Studio
 | Path                        | Purpose                                                                                                                                                   |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `astro.config.mjs`          | Static Astro config + Cloudflare adapter + fonts                                                                                                          |
-| `wrangler.jsonc`            | Cloudflare Worker config (`DB` D1 binding for view analytics)                                                                                             |
+| `cloudflare.config.ts`      | Cloudflare Worker config (`DB` D1 binding for view analytics)                                                                                             |
 | `studio/sanity.config.ts`   | Dual-workspace Sanity Studio (`production` + `staging`)                                                                                                   |
 | `studio/src/schemaTypes/`   | Sanity document & block schemas (`article`, `edition`, `page`, `author`, `category`, `tag`, `siteSettings`, `portableText`, `ayatQuote`)                  |
 | `src/content.config.ts`     | Build-time `sanityBuildData` collection loader (gated on `SANITY_BUILD_DATA`)                                                                             |

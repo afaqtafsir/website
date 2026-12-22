@@ -317,7 +317,7 @@ bunx wrangler d1 execute afaqtafsir-website --remote \
 
 ## How to monitor
 
-Observability is already enabled in `wrangler.jsonc` (`head_sampling_rate: 1`,
+Observability is already enabled in `cloudflare.config.ts` (`head_sampling_rate: 1`,
 logs persisted), so every invocation is recorded.
 
 ### Live CPU per request
