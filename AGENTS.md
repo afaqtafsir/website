@@ -5,7 +5,7 @@ Static Astro site backed by **Sanity CMS** (`studio/`), **Pagefind** static sear
 ## Architecture
 
 - **Frontend (`/`):** Astro (`output: "static"`) with `@astrojs/cloudflare`. All public content pages are pre-rendered at build time.
-- **CMS (`studio/`):** Self-contained Sanity v6 Studio workspace (own `package.json`, `bun.lock`, `wrangler.jsonc`) with dual workspaces (`production` and `staging`) targeting Sanity project `z7qbny72`.
+- **CMS (`studio/`):** Self-contained Sanity v6 Studio workspace (own `package.json`, `bun.lock`, `cloudflare.config.ts`) with dual workspaces (`production` and `staging`) targeting Sanity project `z7qbny72`.
 - **Search:** Build-time static search via Pagefind (`pagefind --site .cloudflare/output/v1/workers/default/assets`), indexing elements marked with `data-pagefind-body`.
 - **View Analytics (SSR only):** `src/pages/api/views/[slug].ts` and `src/pages/api/views/popular.ts` (`export const prerender = false`) backed by the Cloudflare D1 `DB` binding (`afaqtafsir-website`).
 

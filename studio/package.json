@@ -7,7 +7,9 @@
 		"dev": "sanity dev",
 		"start": "sanity start",
 		"build": "sanity build",
-		"deploy": "sanity deploy",
+		"deploy": "cf deploy ./dist",
+		"deploy:preview": "cf previews deploy ./dist",
+		"deploy:sanity": "sanity deploy",
 		"typegen": "sanity schema extract --workspace production --enforce-required-fields --force && sanity typegen generate",
 		"typecheck": "tsc --noEmit"
 	},
@@ -21,6 +23,7 @@
 	},
 	"devDependencies": {
 		"@types/react": "^19.2.0",
+		"cf": "^1.1.0",
 		"typescript": "^7.0.2"
 	}
 }
