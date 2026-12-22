@@ -60,7 +60,8 @@ Connect this single Git repository to two independent Cloudflare Workers:
    - Root directory: `/`
    - Build watch paths: include `*`, exclude `studio/*`
    - Build command: `bun run build`
-   - Deploy command: `bunx cf deploy --prebuilt`
+   - Deploy command: `bun run deploy` (uploads the existing build, so run `bun run build` first when deploying locally)
+   - Preview command (if branch previews are enabled): `bun run deploy:preview` (runs its own preview build, including Pagefind)
    - Environment variable: `PUBLIC_SANITY_DATASET=production` (or `staging` on preview branches)
    - Configure a Cloudflare **Deploy Hook** and wire a Sanity webhook on `production` filtered to `_type == "deployTrigger"` so clicking **Deploy → Rebuild Website Sekarang** in Studio triggers a static rebuild on demand.
 2. **Studio (`afaqtafsir-studio`):**
