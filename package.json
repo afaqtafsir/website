@@ -18,9 +18,9 @@
 		"studio:typegen": "bun run --cwd studio typegen",
 		"format": "biome format --write",
 		"lint": "biome lint",
-		"lint:write": "biome lint --write",
+		"lint:fix": "biome lint --write",
 		"check": "biome check",
-		"check:write": "biome check --write",
+		"check:fix": "biome check --write",
 		"generate-types": "cf workers types"
 	},
 	"dependencies": {
