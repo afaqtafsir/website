@@ -109,7 +109,7 @@ bun run build
 
 Both Workers connect to the same GitHub repository with isolated build triggers:
 
-| Worker               | Root directory | Include watch paths | Exclude watch paths | Build command   | Deploy command   | Preview command          |
-| -------------------- | -------------- | ------------------- | ------------------- | --------------- | ---------------- | ------------------------ |
-| `afaqtafsir-website` | `/`            | `*`                 | `studio/*`          | `bun run build` | `bun run deploy` | `bun run deploy:preview` |
-| `afaqtafsir-studio`  | `/studio/`     | `studio/*`          | _(empty)_           | `bun run build` | `bun run deploy` | `bun run deploy:preview` |
+| Worker               | Root directory | Include watch paths | Exclude watch paths | Build command   | Deploy command   | Preview build command   | Preview command          |
+| -------------------- | -------------- | ------------------- | ------------------- | --------------- | ---------------- | ----------------------- | ------------------------ |
+| `afaqtafsir-website` | `/`            | `*`                 | `studio/*`          | `bun run build` | `bun run deploy` | `bun run build:preview` | `bun run deploy:preview` |
+| `afaqtafsir-studio`  | `/studio/`     | `studio/*`          | _(empty)_           | `bun run build` | `bun run deploy` | `bun run build`         | `bun run deploy:preview` |

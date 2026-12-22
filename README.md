@@ -61,15 +61,16 @@ Connect this single Git repository to two independent Cloudflare Workers:
    - Build watch paths: include `*`, exclude `studio/*`
    - Build command: `bun run build`
    - Deploy command: `bun run deploy` (uploads the existing build, so run `bun run build` first when deploying locally)
-   - Preview command (if branch previews are enabled): `bun run deploy:preview` (uploads the existing build as a Worker version with production settings, not as a Worker Preview)
-   - Environment variable: `PUBLIC_SANITY_DATASET=production` (or `staging` on preview branches)
+   - Preview build command: `bun run build:preview` (Sanity `staging` content + Pagefind, marked as a preview build)
+   - Preview command: `bun run deploy:preview` (deploys a [Worker Preview](https://developers.cloudflare.com/workers/previews/) bound to the shared `afaqtafsir-website-preview` D1 database)
+   - D1 schema changes: add a file to `migrations/`, then run `bunx cf d1 migrations apply <database-id>` for each database (IDs are in `cloudflare.config.ts`)
    - Configure a Cloudflare **Deploy Hook** and wire a Sanity webhook on `production` filtered to `_type == "deployTrigger"` so clicking **Deploy → Rebuild Website Sekarang** in Studio triggers a static rebuild on demand.
 2. **Studio (`afaqtafsir-studio`):**
    - Root directory: `/studio/`
    - Build watch paths: include `studio/*`
    - Build command: `bun run build`
    - Deploy command: `bun run deploy`
-   - Preview command (if branch previews are enabled): `bun run deploy:preview` (deploys a Worker Preview, unlike the website)
+   - Preview command (if branch previews are enabled): `bun run deploy:preview` (deploys a Worker Preview)
    - _(Alternatively, deploy directly to Sanity hosting via `bun run --cwd studio deploy:sanity`.)_
 
 ## Documentation
