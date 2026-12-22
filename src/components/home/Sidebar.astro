@@ -44,19 +44,19 @@ const { popularArticles } = Astro.props;
   </div>
 
   <script is:inline>
-    (function () {
+    (() => {
       var list = document.getElementById("popular-articles-list");
       if (!list) return;
       fetch("/api/views/popular")
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
           if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
           var viewsMap = new Map();
-          data.items.forEach(function (item) {
+          data.items.forEach((item) => {
             viewsMap.set(item.slug, item.views);
           });
           var cards = Array.from(list.querySelectorAll("[data-popular-slug]"));
-          cards.forEach(function (card) {
+          cards.forEach((card) => {
             var slug = card.getAttribute("data-popular-slug");
             var views = viewsMap.get(slug) || 0;
             card.setAttribute("data-views", String(views));
@@ -70,16 +70,14 @@ const { popularArticles } = Astro.props;
               if (sep) sep.hidden = false;
             }
           });
-          cards.sort(function (a, b) {
-            return Number(b.getAttribute("data-views") || 0) - Number(a.getAttribute("data-views") || 0);
-          });
-          cards.forEach(function (card, idx) {
+          cards.sort((a, b) => Number(b.getAttribute("data-views") || 0) - Number(a.getAttribute("data-views") || 0));
+          cards.forEach((card, idx) => {
             var rankEl = card.querySelector(".card-popular__rank");
             if (rankEl) rankEl.textContent = "0" + (idx + 1);
             list.appendChild(card);
           });
         })
-        .catch(function () {});
+        .catch(() => {});
     })();
   </script>
 

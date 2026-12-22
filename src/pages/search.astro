@@ -44,7 +44,7 @@ import Base from "../layouts/Base.astro";
 	</section>
 
 	<script is:inline>
-		(function () {
+		(() => {
 			var form = document.getElementById("pagefind-search-form");
 			var input = document.getElementById("pagefind-search-input");
 			var summary = document.getElementById("pagefind-summary");
@@ -55,7 +55,7 @@ import Base from "../layouts/Base.astro";
 			var pagefindPromise = null;
 			function loadPagefind() {
 				if (!pagefindPromise) {
-					pagefindPromise = import("/pagefind/pagefind.js").then(function (pf) {
+					pagefindPromise = import("/pagefind/pagefind.js").then((pf) => {
 						if (pf && typeof pf.init === "function") pf.init();
 						return pf;
 					});
@@ -89,7 +89,7 @@ import Base from "../layouts/Base.astro";
 					var pf = await loadPagefind();
 					var search = await pf.search(q);
 					var items = await Promise.all(
-						search.results.slice(0, 30).map(function (r) { return r.data(); }),
+						search.results.slice(0, 30).map((r) => r.data()),
 					);
 
 					if (items.length === 0) {
@@ -103,7 +103,7 @@ import Base from "../layouts/Base.astro";
 					summary.textContent =
 						"Menemukan " + items.length + ' kajian untuk "' + q + '":';
 					resultsEl.innerHTML = items
-						.map(function (item) {
+						.map((item) => {
 							var title = escapeHtml((item.meta && item.meta.title) || "Tanpa Judul");
 							var url = escapeHtml(item.url || "/");
 							var excerpt = item.excerpt || "";
@@ -125,7 +125,7 @@ import Base from "../layouts/Base.astro";
 				}
 			}
 
-			form.addEventListener("submit", function (e) {
+			form.addEventListener("submit", (e) => {
 				e.preventDefault();
 				var q = input.value.trim();
 				var nextUrl = q ? "/search?q=" + encodeURIComponent(q) : "/search";

@@ -17,7 +17,7 @@ const authors = rawAuthors.filter((a) => a.articleCount > 0);
 function getInitials(name: string) {
 	const parts = name
 		.replace(/^(Dr\.|Prof\.|K\.H\.|Ustadz|Ustadzah)\s+/gi, "")
-		.replace(/,\s*[A-Za-z\.]+/g, "")
+		.replace(/,\s*[A-Za-z.]+/g, "")
 		.trim()
 		.split(/\s+/);
 	if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
