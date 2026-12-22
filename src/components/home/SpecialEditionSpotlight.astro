@@ -1,5 +1,4 @@
 ---
-import EditionCollaboration from "../EditionCollaboration.astro";
 import type {
 	ALL_ARTICLES_QUERY_RESULT,
 	FEATURED_EDITION_QUERY_RESULT,
@@ -7,6 +6,7 @@ import type {
 import { getEditionProgress } from "../../utils/edition-progress";
 import { getPublicationDate } from "../../utils/publication-date";
 import { getReadingTimeFromWordCount } from "../../utils/reading-time";
+import EditionCollaboration from "../EditionCollaboration.astro";
 import SanityImage from "../sanity/SanityImage.astro";
 
 interface Props {
