@@ -69,7 +69,7 @@ Connect this single Git repository to two independent Cloudflare Workers:
    - Build watch paths: include `studio/*`
    - Build command: `bun run build`
    - Deploy command: `bun run deploy`
-   - Preview command (if branch previews are enabled): `bun run deploy:preview`
+   - Preview command (if branch previews are enabled): `bun run deploy:preview` (deploys a Worker Preview, unlike the website)
    - _(Alternatively, deploy directly to Sanity hosting via `bun run --cwd studio deploy:sanity`.)_
 
 ## Documentation
