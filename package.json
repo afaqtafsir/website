@@ -3,7 +3,7 @@
 	"version": "0.0.3",
 	"private": true,
 	"type": "module",
-	"packageManager": "bun@1.4.4",
+	"packageManager": "bun@1.5.0",
 	"scripts": {
 		"dev": "astro dev",
 		"dev:staging": "PUBLIC_SANITY_DATASET=staging astro dev",
