@@ -5,6 +5,7 @@ pre-commit:
       run: bun run typecheck
 
     - name: studio-typecheck
+      glob: "studio/**"
       run: bun run --cwd studio typecheck
 
     - name: biome-format
