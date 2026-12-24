@@ -43,7 +43,8 @@ const articles = allArticles.filter(
 );
 
 const { siteTitle } = resolveBlogSiteIdentity(siteSettings);
-const { totalPlanned, progressPct } = getEditionProgress(
+const progress = getEditionProgress(
+	edition._id,
 	articles.length,
 	edition.plannedTotalArticles,
 );
@@ -101,7 +102,7 @@ const contributors = (edition.contributors ?? []).filter((person) =>
 				<span class="stats-kicker">PUBLICATION SERIES</span>
 				<div class="stats-grid">
 					<div class="stat-item">
-						<span class="stat-value">{articles.length}/{totalPlanned}</span>
+						<span class="stat-value">{articles.length}{progress && `/${progress.totalPlanned}`}</span>
 						<span class="stat-label">Tulisan Terbit</span>
 					</div>
 					<div class="stat-item">
@@ -114,7 +115,7 @@ const contributors = (edition.contributors ?? []).filter((person) =>
 							<span class="stat-label">Perguruan Tinggi</span>
 						</div>
 					)}
-					{edition.cadenceLabel && (
+					{progress && edition.cadenceLabel && (
 						<div class="stat-item">
 							<span class="stat-value">{edition.cadenceLabel === "2 Tulisan per Hari" ? "2/Hari" : edition.cadenceLabel}</span>
 							<span class="stat-label">Jadwal Rilis</span>
@@ -122,17 +123,19 @@ const contributors = (edition.contributors ?? []).filter((person) =>
 					)}
 				</div>
 
-				<div class="stats-progress">
-					<div class="stats-progress-label">
-						<span>Progres Rilis Seri</span>
-						<strong>{progressPct}%</strong>
+				{progress && (
+					<div class="stats-progress">
+						<div class="stats-progress-label">
+							<span>Progres Rilis Seri</span>
+							<strong>{progress.progressPct}%</strong>
+						</div>
+						<div class="progress-track" aria-hidden="true">
+							<div class="progress-fill" style={`width: ${progress.progressPct}%`} />
+						</div>
 					</div>
-					<div class="progress-track" aria-hidden="true">
-						<div class="progress-fill" style={`width: ${progressPct}%`} />
-					</div>
-				</div>
+				)}
 
-				{(edition.scheduleLabel || edition.anthologyTitle) && (
+				{progress && (edition.scheduleLabel || edition.anthologyTitle) && (
 					<p class="stats-note">
 						Rilis berkala {edition.scheduleLabel && <strong>{edition.scheduleLabel}</strong>}
 						{edition.anthologyTitle && (
@@ -141,6 +144,9 @@ const contributors = (edition.contributors ?? []).filter((person) =>
 							</>
 						)}
 					</p>
+				)}
+				{!progress && edition.anthologyTitle && (
+					<p class="stats-note">Dari antologi <em>{edition.anthologyTitle}</em>.</p>
 				)}
 			</aside>
 		</header>

@@ -17,7 +17,8 @@ interface Props {
 const { edition, articles } = Astro.props;
 const basePath = `/edisi/${edition.slug}`;
 const featuredArticles = articles.slice(0, 3);
-const { totalPlanned, progressPct } = getEditionProgress(
+const progress = getEditionProgress(
+	edition._id,
 	articles.length,
 	edition.plannedTotalArticles,
 );
@@ -61,21 +62,25 @@ const { totalPlanned, progressPct } = getEditionProgress(
 			</div>
 
 			<div class="spotlight-action-col">
-				<div class="progress-box">
-					<div class="progress-stats">
-						<span class="progress-count">
-							<strong>{articles.length}</strong> dari {totalPlanned} tulisan terbit
-						</span>
-						{edition.cadenceLabel && (
-							<span class="progress-cadence">
-								{edition.cadenceLabel}
+				{progress ? (
+					<div class="progress-box">
+						<div class="progress-stats">
+							<span class="progress-count">
+								<strong>{articles.length}</strong> dari {progress.totalPlanned} tulisan terbit
 							</span>
-						)}
+							{edition.cadenceLabel && (
+								<span class="progress-cadence">
+									{edition.cadenceLabel}
+								</span>
+							)}
+						</div>
+						<div class="progress-track" aria-hidden="true">
+							<div class="progress-fill" style={`width: ${progress.progressPct}%`} />
+						</div>
 					</div>
-					<div class="progress-track" aria-hidden="true">
-						<div class="progress-fill" style={`width: ${progressPct}%`} />
-					</div>
-				</div>
+				) : (
+					<span class="published-count">{articles.length} tulisan terbit</span>
+				)}
 
 				<a href={basePath} class="btn-explore-edition">
 					<span>Jelajahi Edisi Khusus</span>
@@ -252,6 +257,12 @@ const { totalPlanned, progressPct } = getEditionProgress(
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-4);
+	}
+
+	.published-count {
+		font-size: 0.92rem;
+		font-weight: 700;
+		color: var(--text-brand);
 	}
 
 	.progress-box {

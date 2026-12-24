@@ -53,8 +53,9 @@ Special editions (such as **Mufassir Summit 2026**) are managed as **`edition`**
 What happens automatically on rebuild:
 
 - The article is served at the unified URL `/<article-slug>` (with an edition pill, colophon card, same-edition related articles, Pagefind indexing, RSS inclusion, and D1 view tracking).
-- The edition hub `/edisi/<edition-slug>` updates its published count, progress bar (`X/25`), and article grid.
-- The homepage spotlight updates its progress bar and 3-article preview strip.
+- The edition hub `/edisi/<edition-slug>` updates its published count and article grid.
+- The homepage spotlight updates its published count and 3-article preview strip.
+- Both views show progress toward the target for active series. Mufassir Summit 2026 closed after its deadline and displays only the published count.
 
 ### Managing or launching a Special Edition
 
